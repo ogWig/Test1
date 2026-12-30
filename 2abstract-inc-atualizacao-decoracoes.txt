@@ -1,0 +1,97 @@
+================================================================================
+ABSTRACT INC. — ATUALIZAÇÃO: DECORAÇÃO SALA POR SALA & NOVO MAPA AMPLO 2D
+Estilo: Villa HD-2D Pixel Art (espaço mais amplo, detalhado com calma)
+Branch de referência: branch secundária (não é a `main`) — remodelar o mapa
+com calma e espaçamento generoso antes de promover para `main`.
+================================================================================
+
+DIRETRIZ DE ESPAÇO E REMODELAGEM
+- Dar alguns passos atrás na planta e **ampliar o terreno/mapa 2D**: cada área
+  deve ter respiro, corredores largos e área de circulação livre (sem salas
+  espremidas ou objetos encavalados).
+- Separar claramente os ambientes por paredes sólidas (todas integradas ao mapa
+  de colisão descrito em `abstract_inc_atualizacao_otimizacao_e_fisica.txt`).
+- Manter as 3 visualizações: `Térreo`, `Andar Superior` e `Rooftop / Externo`.
+
+--------------------------------------------------------------------------------
+1. TÉRREO — ESTÚDIO DE MIXAGEM (ANDRE)  [PRIORIDADE MÁXIMA DE DETALHE]
+--------------------------------------------------------------------------------
+Inspiração direta: estúdio futurista branco/preto minimalista com LED geométrico.
+- Paleta: branco gelo, cinza claro, preto fosco, LED branco/frio no teto e
+  detalhes em azul-frio nas telas (com 1 ponto de luz quente sutil tipo
+  luminária/vela no balcão lateral para contraste).
+- Paredes acústicas:
+  * Paredes laterais revestidas com **painéis acústicos quadriculados em grade
+    preto e branco** (textura modular nítida em pixel art).
+  * **Difusores geométricos verticais** nos cantos da parede frontal.
+- Bancada central curva (em formato de ferradura / U):
+  * Mesa principal **branca futurista curva** com **2 wings laterais inclinados**
+    contendo **telas touch / superfícies de controle** com brilho azul suave.
+  * **2 pedestais/racks laterais brancos** com frentes curvas abrigando
+    **racks de hardware/equipamentos pretos** cheios de botões/LEDs.
+  * **Cadeira ergonômica escura** posicionada no centro da curva (ponto do Andre).
+- Monitoramento & DAW:
+  * **Telão / projetor gigante** na parede do fundo exibindo interface de DAW
+    (timeline/mixer estilo FL Studio).
+  * **Par de monitores de referência pretos grandes** sobre a mesa/suportes
+    ladeando os monitores centrais menores.
+  * **Teclado MIDI** e pequenos acessórios repousando na prateleira/rodapé
+    baixo que corre ao longo da parede lateral direita.
+- Cabine de Voz (Vocal Booth):
+  * **Janela acústica em vidro** na parede lateral direita dando visão direta
+    para uma **cabine de gravação separada**, com microfone condensador,
+    pop filter, pedestal e sinal luminoso `ON AIR` discreto fora da cabine.
+- Teto / Iluminação:
+  * Linhas de **LED geométricas facetadas/triangulares** em tom branco-frio
+    (renderizadas como camada de glow suave pré-gerado, sem pesar no FPS).
+- Piso: claro/acinzentado liso com leve reflexo sutil dos LEDs.
+
+--------------------------------------------------------------------------------
+2. TÉRREO — ESTAÇÃO PRINCIPAL / DIREÇÃO (LIPPE)
+--------------------------------------------------------------------------------
+- Ambiente moderno e sofisticado em madeira escura, concreto quente e vidro.
+- Mesa grande de produtor executivo, monitor ultrawide, notebook, cadeira
+  ergonômica, tapete amplo geométrico, prateleira com discos/vinis e abajur
+  de luz quente (ponto aconchegante que contrasta com o estúdio branco).
+
+--------------------------------------------------------------------------------
+3. TÉRREO — RECEPÇÃO / LOUNGE DE OPERAÇÕES (RAFA)
+--------------------------------------------------------------------------------
+- Sofá modular em L, mesa de centro, planta interna grande (costela-de-adão /
+  palmeira), mini-frigobar, cantinho do café e quadro/painel de tarefas.
+- Acesso claro à **escada moderna** que leva ao `Andar Superior`.
+
+--------------------------------------------------------------------------------
+4. ANDAR SUPERIOR — SALAS TECNOLÓGICAS E GESTÃO
+--------------------------------------------------------------------------------
+- **Sala de Planilhas & Dados (Malu)**: mesa ampla clara, 2 monitores verticais/
+  horizontais exibindo tabelas e gráficos, quadro branco, cadeira confortável,
+  vaso de planta e luminária quente.
+- **Lab de Tecnologia (Montanha)**: setup dual-monitor escuro, gabinete com LED
+  ciano sutil, estante com equipamentos/cabos organizados, tapete grafite.
+- **Sala de IA (Julia)**: bancada clean com monitor ultrawide em tons lilás/azul,
+  painel luminoso sutil na parede, poltrona de leitura e cantinho do matcha/café.
+- **Sala de Finanças (Bento)**: mesa em madeira nogueira, monitor com gráficos
+  verdes/dourados, poltrona de couro escuro e estante minimalista.
+- Corredor amplo conectando as 4 salas com varanda de vidro e guarda-corpo.
+
+--------------------------------------------------------------------------------
+5. ÁREA EXTERNA — MANSÃO, PISCINA, GARAGEM E PAVILHÃO
+--------------------------------------------------------------------------------
+- **Mansão**: fachadas em concreto quente/taupe, ripado de madeira (brise-soleil),
+  pilares de pedra natural e amplos panos de vidro.
+- **Piscina infinita em 2 níveis com cascata**:
+  * Deck de madeira ao redor com 2–4 espreguiçadeiras, mesas laterais e postes
+    de luz quente nos cantos.
+  * Área da água marcada como **NÃO CAMINHÁVEL (colisão sólida)**!
+- **Garagem / Driveway (3 carros pixel art sem logos)**:
+  * Piso de pedra/concreto escuro com demarcação de vagas e luz embutida.
+  * 3 veículos esculpidos em pixel art (silhueta McLaren P1, Aston Martin e
+    Nissan Silvia com aerofólio discreto).
+- **Pavilhão de Arte em Vidro (Caio)**:
+  * Estrutura separada no jardim com paredes de vidro e moldura metálica preta.
+  * Cavalete com tela colorida, bancada com tintas/pincéis/sprays, quadros
+    encostados e luz quente interna vazando para o gramado.
+- **Jardim tropical amplo**: caminhos de pedra pisada ligando Mansão <->
+  Garagem <-> Pavilhão <-> Deck; palmeiras variadas, arbustos e canteiros.
+================================================================================

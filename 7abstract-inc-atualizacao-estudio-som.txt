@@ -1,0 +1,54 @@
+================================================================================
+ABSTRACT INC. — ATUALIZAÇÃO: ANIMAÇÕES DO ESTÚDIO DE MIXAGEM + SPOTIFY/YOUTUBE
+Objetivo: dar vida ao Estúdio de Mixagem sobre `assets/map-terreo.jpg` com
+vibração visual nas caixas de som e player embutido de Spotify / YouTube.
+================================================================================
+
+1. EFEITO DE VIBRAÇÃO NAS CAIXAS DE SOM (SOBRE O MAPA PRÉ-RENDERIZADO)
+--------------------------------------------------------------------------------
+- Criar um overlay leve em coordenadas normalizadas (`0..1`) sobre os **monitores
+  de referência** do estúdio (ajustável via modo debug `F2`).
+- Quando a música estiver marcada como **Tocando**:
+  * **Pulso/vibração física sutil**: pequeno *scale/tremor* (1–2 px) + anéis/
+    ondas sonoras concêntricas translúcidas saindo das caixas com fade suave.
+  * **Glow nos LEDs e equalizador**: pequenas barras animadas sobre a tela da
+    DAW e leve pulso nos LEDs do console (sem usar `shadowBlur` no loop — usar
+    sprites de gradiente pré-gerados com `globalCompositeOperation = 'lighter'`).
+  * **Reação dos agentes**: enquanto a música toca, o **Andre** balança
+    levemente no ritmo (e opcionalmente notas musicais pixeladas discretas
+    sobem perto do estúdio).
+
+2. PLAYER EMBUTIDO: SPOTIFY OU YOUTUBE (SEM API KEY)
+--------------------------------------------------------------------------------
+Ao clicar no **Estúdio de Mixagem** (ou na aba **Som** do painel do **Andre**),
+exibir um mini-player compacto em vidro escuro seguindo a HUD da Abstract Inc.:
+- **Campo de link** ("Cole um link do Spotify ou YouTube") + botão **Carregar**:
+  * **Spotify** (`open.spotify.com/track|album|playlist/<ID>`):
+    converter automaticamente para:
+    `https://open.spotify.com/embed/<tipo>/<ID>?theme=0`
+  * **YouTube** (`youtube.com/watch?v=<ID>` ou `youtu.be/<ID>` ou `playlist?list=<ID>`):
+    converter automaticamente para:
+    `https://www.youtube.com/embed/<ID>?rel=0` (ou `videoseries?list=<ID>`)
+- Salvar o último link usado no `localStorage` para já carregar pronto ao abrir.
+- Incluir botão **Fechar / Limpar player** e aviso discreto se o link for inválido.
+
+3. SINCRONIA DA VIBRAÇÃO (IMPORTANTE — TÉCNICO)
+--------------------------------------------------------------------------------
+Por segurança dos navegadores (cross-origin), não é possível ler o áudio de um
+iframe do Spotify/YouTube para detectar o grave automaticamente. Portanto:
+- **Modo 1 (Spotify / YouTube)**: ao clicar em **Animar Caixas (Play)**, usar
+  um **pulso rítmico configurável por BPM** (ex.: slider de `60` a `180 BPM`,
+  padrão `92 BPM` boom-bap) simulando o grave nas caixas em tempo real.
+- **Modo 2 (Áudio Local Opcional — `.mp3` / `.wav`)**: permitir carregar um
+  arquivo de áudio local (beats do próprio estúdio!) usando `Web Audio API` +
+  `AnalyserNode` para **vibração 100% real sincronizada ao grave**.
+
+4. CHECKLIST DE IMPLEMENTAÇÃO
+--------------------------------------------------------------------------------
+[ ] Overlay de vibração e ondas sonoras calibrável no `F2` sobre as caixas.
+[ ] Barras animadas de equalizador leves na tela do estúdio.
+[ ] Conversor automático de link Spotify / YouTube -> iframe embed.
+[ ] Controle de BPM (slider + botão ligar/desligar vibração).
+[ ] Suporte opcional a arquivo local `.mp3`/`.wav` com `AnalyserNode`.
+[ ] Último link salvo no `localStorage` e sem impacto no FPS.
+================================================================================

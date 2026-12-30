@@ -1,0 +1,75 @@
+================================================================================
+ABSTRACT INC. — IMPORTAÇÃO DO CENÁRIO PRÉ-RENDERIZADO (2D ISOMÉTRICO HD-2D)
+Branch de referência: branch secundária (`bridge`, não é a `main`).
+Objetivo: abandonar geometria/3D/Blender procedural e usar as IMAGENS PRONTAS
+do Térreo e do Andar Superior como mapa de fundo do Canvas, com colisão
+invisível, sprites andando por cima e animações ambientais leves.
+================================================================================
+
+1. ONDE SALVAR AS IMAGENS NO PROJETO
+--------------------------------------------------------------------------------
+- Salve as 2 imagens geradas dentro da pasta de assets públicos do projeto:
+  * `public/assets/map-terreo.jpg`  (imagem do Térreo com estúdio, piscina, 3 carros e pavilhão)
+  * `public/assets/map-superior.jpg` (imagem do Andar Superior com as 4 salas de computador)
+  *(Se for HTML/JS puro sem Vite, coloque em `assets/map-terreo.jpg` e `assets/map-superior.jpg`.)*
+
+2. COMO RENDERIZAR NO CANVAS (CAMADAS)
+--------------------------------------------------------------------------------
+Use uma ordem fixa de camadas para ficar bonito, leve e com profundidade real:
+- Camada 0 (Fundo): desenha a imagem do andar ativo (`map-terreo.jpg` ou
+  `map-superior.jpg`) em tamanho fixo lógico (ex.: `1344 x 756`), mantendo a
+  proporção e aplicando pan/zoom pela câmera.
+- Camada 1 (Luz & Água viva): overlays leves por cima da imagem pré-renderizada:
+  * Brilho/ondulação sutil na piscina e na cascata (retângulo semi-transparente
+    animado em 10–15 fps com `globalCompositeOperation = 'lighter'`).
+  * Halo suave (gradiente radial pré-gerado, sem `shadowBlur`) nos postes do
+    deck, nas telas dos computadores e no LED do Estúdio de Mixagem.
+- Camada 2 (Sombra de contato): pequena elipse escura translúcida nos pés de
+  cada agente e da **Sucy**.
+- Camada 3 (Personagens & Pet — ordenação por Y / depth sort): desenhar todos
+  os sprites ordenados pela coordenada `y` dos pés (`entities.sort((a,b) => a.y - b.y)`),
+  para que quem está mais "embaixo" na tela fique na frente de quem está atrás.
+- Camada 4 (Partículas & Balões): fumaça leve da pausa do **Lippe**, corações
+  pixelados da **Sucy**, `zZz` e balões de pensamento/fala nítidos em cima.
+
+3. COLISÃO INVISÍVEL (POLÍGONOS / RETÂNGULOS)
+--------------------------------------------------------------------------------
+Como o fundo agora é uma imagem, crie um arquivo `src/data/mapColliders.js`
+definindo zonas **caminháveis (walkable)** e **bloqueadas (blocked)** em
+coordenadas normalizadas (`0..1` sobre `width x height` da imagem) para não
+quebrar se o tamanho da tela mudar:
+- `Térreo` (`map-terreo.jpg`):
+  * **Bloqueado (`SOLID`)**: todas as paredes, piscina superior, cascata,
+    piscina inferior, carros na garagem, bancada curva do estúdio, mesa do
+    Lippe, sofás, palmeiras, paredes de vidro do pavilhão.
+  * **Caminhável (`WALKABLE`)**: piso interno do estúdio (ao redor da bancada),
+    sala do Lippe, lounge, deck de madeira seco ao redor da piscina, caminhos
+    de pedra no jardim, interior da garagem livre, interior do pavilhão.
+- `Andar Superior` (`map-superior.jpg`):
+  * **Bloqueado (`SOLID`)**: paredes externas/divisórias, guarda-corpo de
+    vidro, mesas/computadores e estantes.
+  * **Caminhável (`WALKABLE`)**: corredor central amplo e área livre dentro de
+    cada uma das 4 salas (Malu, Montanha, Julia, Bento).
+- **Ferramenta de calibração rápida (OBRIGATÓRIA)**: adicione um atalho ou
+  botão dev (`F2` ou flag `DEBUG_COLLIDERS = true`) que desenha:
+  * Polígonos verdes (walkable) e vermelhos (bloqueados) sobre a imagem.
+  * Coordenadas `(x, y)` normalizadas ao clicar no mapa — assim fica fácil
+    ajustar qualquer parede ou borda da piscina em 2 minutos.
+
+4. RECORTE DA IMAGEM DO TÉRREO (ATENÇÃO AOS PERSONAGENS ESTÁTICOS)
+--------------------------------------------------------------------------------
+- Caso a imagem `map-terreo.jpg` tenha personagens pintados fixos (no deck,
+  estúdio ou pavilhão), posicione os **sprites animados** por cima ou peça
+  uma versão limpa da imagem sem os bonecos fixos antes de ativar a caminhada
+  livre — assim não ficam "bonecos duplicados" parados no cenário.
+
+5. MOVIMENTO E INTERAÇÃO NO MAPA
+--------------------------------------------------------------------------------
+- Troca de andar (`Térreo` / `Andar Superior`) troca a imagem de fundo +
+  o conjunto de colisores + os agentes que pertencem àquele andar.
+- Clique no chão ou rota autônoma move o agente/Sucy respeitando os colisores
+  invisíveis com deslizamento suave (*wall sliding*) e *pathfinding* simples.
+- **Não use 3D nem Blender** nesta versão: foque 100% em nitidez da imagem 2D,
+  iluminação viva leve, colisão precisa e animações fluidas dos 8 agentes +
+  **Sucy** (incluindo pausa do Lippe e interações espontâneas colo/mesa).
+================================================================================

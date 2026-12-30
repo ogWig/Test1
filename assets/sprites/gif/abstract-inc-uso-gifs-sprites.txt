@@ -1,0 +1,45 @@
+================================================================================
+ABSTRACT INC. — INSTRUÇÃO: COMO USAR E CONVERTER GIFs EM SPRITE SHEETS
+Pasta sugerida para guardar os GIFs brutos: `assets/sprites/gifs/`
+Exemplo: `assets/sprites/gifs/sucy-walk.gif`
+================================================================================
+
+POR QUE NÃO DESENHAR O .GIF DIRETO NO CANVAS?
+- No Canvas 2D, `ctx.drawImage(gif)` geralmente congela apenas no 1º frame.
+- Portanto, NÃO desenhe o `.gif` bruto diretamente no loop principal do Canvas.
+
+O QUE FAZER COM OS ARQUIVOS `.gif` EM `assets/sprites/gifs/`
+--------------------------------------------------------------------------------
+1. Converter cada `.gif` em uma **sprite sheet PNG transparente** horizontal
+   (salva em `assets/sprites/`):
+   - Extrair todos os frames do `.gif` (pode usar Python/Pillow ou `ffmpeg`).
+   - Remover o fundo branco sólido (`#FFFFFF` com tolerância leve anti-aliasing,
+     preservando pelos brancos internos da **Sucy** — usar *flood fill* a partir
+     das bordas da imagem, **NÃO** apagar branco globalmente!).
+   - Redimensionar de forma nítida (nearest-neighbor / pixel art) se necessário.
+   - Salvar a faixa horizontal em:
+     `assets/sprites/<nome>-sheet.png`
+     (ex.: `assets/sprites/sucy-walk-sheet.png`)
+   - Gerar também metadados simples (largura do frame, altura, total de frames
+     e FPS recomendado, ex.: `10–12 fps` para caminhada pixel art).
+
+2. Fallback rápido (opcional, caso não rode o script de conversão na hora):
+   - Renderizar o `.gif` como elemento HTML `<img src="...">` posicionado por
+     cima do Canvas usando CSS (`position: absolute; pointer-events: none;
+     image-rendering: pixelated;`) com `transform: translate(x, y) scaleX(dir)`.
+
+3. Como animar a sprite sheet no Canvas:
+   - Avançar o índice do frame pelo `deltaTime` (`frame = Math.floor(t * fps) % totalFrames`).
+   - Usar `ctx.drawImage(sheet, frame * fw, 0, fw, fh, drawX, drawY, dw, dh)`.
+   - Manter `ctx.imageSmoothingEnabled = false`.
+   - Espelhar horizontalmente (`ctx.scale(-1, 1)`) quando o personagem/pet andar
+     para a esquerda.
+
+CHECKLIST
+--------------------------------------------------------------------------------
+[ ] Ler GIFs isolados em `assets/sprites/gifs/`.
+[ ] Usar *flood fill* pelas bordas para remover só o fundo branco externo
+    (sem furar a pelagem branca da Sucy!).
+[ ] Gerar `<nome>-sheet.png` transparente em `assets/sprites/`.
+[ ] Integrar no loop de animação do Canvas respeitando colisão e depth sort por Y.
+================================================================================

@@ -1,0 +1,83 @@
+================================================================================
+ABSTRACT INC. — ATUALIZAÇÃO: FÍSICA/COLISÃO, CORREÇÕES DE UI E OTIMIZAÇÃO FPS
+Branch de referência: branch secundária (`bridge`, não é a `main`).
+Objetivo: corrigir paredes/piscina sem física, recortes de tela e otimizar o
+render HD-2D antes de mesclar na `main`.
+================================================================================
+
+1. SISTEMA DE FÍSICA E COLISÃO (PRIORIDADE CRÍTICA)
+--------------------------------------------------------------------------------
+Problema atual: agentes e personagens atravessam paredes e andam por cima da
+piscina como se não houvesse colisão.
+
+Implementar um **Mapa de Colisão** centralizado (grid de tiles OU lista de
+retângulos AABB sólidos) sincronizado com cada andar (`Térreo`, `Andar Superior`,
+`Rooftop / Externo`):
+
+- **Tipos de área no mapa**:
+  * `WALKABLE` (piso interno, deck seco, caminhos de pedra, grama livre).
+  * `SOLID_WALL` (todas as paredes externas, divisórias internas, vidros do
+    pavilhão, muretas e guarda-corpos).
+  * `WATER` (toda a área da piscina superior, cascata e piscina inferior —
+    **totalmente bloqueada para caminhada**).
+  * `FURNITURE` (bancada curva do estúdio, racks, mesas, sofás, carros,
+    cavaletes, palmeiras, vasos grandes).
+  * `DOORWAY` / `STAIRS` (aberturas livres para passagem entre salas e acesso
+    aos andares).
+- **Regras de movimento e pathfinding**:
+  * Antes de aplicar `(nextX, nextY)`, checar a caixa de colisão (*collider*)
+    na base dos pés do agente/Sucy — **não** no centro da cabeça.
+  * Implementar **deslizamento (wall sliding)**: testar eixo X e eixo Y
+    separadamente para que o personagem não "grude" ao encostar na parede.
+  * Para rotas autônomas (agentes indo para pausa e **Sucy** passeando),
+    usar pathfinding simples em grid (A* ou BFS) respeitando `SOLID_WALL`,
+    `WATER` e `FURNITURE`.
+  * Garantir **spawn válido**: nenhum personagem ou a Sucy pode nascer dentro
+    de parede, móvel ou piscina.
+- **Modo debug opcional**: adicionar uma flag interna (`DEBUG_COLLIDERS = false`)
+  que desenha retângulos vermelhos translúcidos sobre paredes/água/móveis para
+  facilitar a conferência durante o desenvolvimento.
+
+2. CORREÇÕES DE LAYOUT E CÂMERA
+--------------------------------------------------------------------------------
+- **Corrigir D-pad cortado**: posicionar no canto inferior esquerdo com margem
+  segura (`left: 16px; bottom: 16px;`) e todos os botões visíveis em qualquer
+  resolução (desktop e janelas menores).
+- **Eliminar a faixa verde-escura vazia à esquerda**: garantir que o terreno/
+  gramado preencha 100% da viewport e aplicar **camera clamping** dentro dos
+  limites reais do mapa (o usuário nunca vê o "vazio" fora do cenário).
+- **Enquadramento inicial**: centralizar a mansão considerando a largura do
+  painel lateral direito quando aberto, para não cobrir o agente selecionado.
+
+3. OTIMIZAÇÃO DE FPS DO CANVAS HD-2D
+--------------------------------------------------------------------------------
+- **Offscreen canvas estático**: desenhar grama, pisos, paredes, escadas e
+  texturas fixas apenas **1x** (ou só ao trocar de andar/resize) em um buffer
+  offscreen. No loop principal, redesenhar apenas entidades móveis (agentes,
+  Sucy, carros se animados, partículas, água e overlays).
+- **Remover `shadowBlur` do loop**: `shadowBlur` derruba o FPS em Canvas 2D.
+  Substituir por **sprites de glow pré-gerados** (gradiente radial em pequeno
+  canvas offscreen) desenhados com `globalCompositeOperation = "lighter"`.
+- **Travar `devicePixelRatio`**: usar `Math.min(window.devicePixelRatio || 1, 1.5)`
+  (ou `1` se quiser visual pixel art puro bem leve).
+- **Viewport culling**: não desenhar árvores, móveis ou partículas que estejam
+  fora dos limites visíveis da câmera.
+- **Atlas / `ImageBitmap`**: pré-renderizar sprites de agentes, carros e objetos
+  recorrentes em cache em vez de redesenhar dezenas de `fillRect` por frame.
+- **Pool fixo de partículas**: reutilizar objetos de fumaça (pausa do Lippe),
+  respingos da cascata e `zZz` da Sucy — zero `new` dentro do
+  `requestAnimationFrame`.
+- **Throttle em animações ambientais**: animar brilho da água/cascata a 10–15 fps
+  em vez de 60 fps.
+- **Pixel art nítido**: manter `ctx.imageSmoothingEnabled = false` e CSS
+  `image-rendering: pixelated`.
+
+4. CHECKLIST DE VERIFICAÇÃO
+--------------------------------------------------------------------------------
+[ ] Nenhum agente nem a Sucy atravessa paredes ou entra na água da piscina.
+[ ] Movimento desliza suavemente ao encostar em paredes/móveis.
+[ ] Pathfinding desvia de piscina, paredes e bancadas.
+[ ] D-pad 100% visível sem corte e sem faixa vazia fora do mapa.
+[ ] FPS estável mesmo com 8 agentes + Sucy + iluminação HD-2D ativos.
+[ ] Testar tudo na branch secundária antes de promover para `main`.
+================================================================================

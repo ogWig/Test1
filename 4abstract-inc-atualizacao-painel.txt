@@ -1,0 +1,68 @@
+================================================================================
+ABSTRACT INC. — ATUALIZAÇÃO: FUNÇÕES DO PAINEL (CHAT, CLIMA, VOZ E PLANILHAS)
+Integração sugerida: conectar ao módulo `lippeService.js` já preparado.
+Branch de referência: branch secundária (não é a `main`).
+================================================================================
+
+1. INTEGRAÇÃO DO `lippeService.js` (INDEPENDENTE DO ANTIGRAVITY)
+--------------------------------------------------------------------------------
+- Adicionar `lippeService.js` em `src/services/lippeService.js` (React/Vite) ou
+  `js/lippeService.js` (HTML/JS puro).
+- Garantir que NENHUMA chave de API fique fixa no código-fonte ou commitada no
+  GitHub. Tudo é salvo apenas no `localStorage` do navegador do usuário.
+
+2. ABA "CHAT" NO PAINEL DO AGENTE
+--------------------------------------------------------------------------------
+- Nova aba **Chat** ao lado de `Atividade`, `Prompt` e `Manutenção` (funciona
+  para o Lippe e para os demais 7 agentes usando o `systemPrompt` de cada um).
+- Exibe histórico da conversa na sessão, campo de texto + botão Enviar (Enter
+  envia, Shift+Enter quebra linha) e indicador de "digitando...".
+- Botão para limpar histórico da conversa atual.
+- Em caso de erro (sem chave configurada ou Ollama offline), mostrar mensagem
+  amigável em português orientando como configurar.
+
+3. WIDGET DE PREVISÃO DO TEMPO + SAUDAÇÃO POR VOZ
+--------------------------------------------------------------------------------
+- Usar `getWeather()` via **Open-Meteo** (100% gratuito, sem chave de API),
+  com padrão para São Paulo (-23.5505, -46.6333) e cidade editável nas configs.
+- Exibir um mini-widget discreto na barra superior ou no card do Lippe com:
+  temperatura atual, sensação térmica, condição do céu e ícone.
+- Botão **"Ouvir Clima"** chamando `greetWithWeather()`, falando em português
+  via `window.speechSynthesis` (ex.: "Tudo bem? Hoje em São Paulo faz 26 graus...").
+- Botão **"Parar voz"** (`stopSpeaking()`) visível enquanto estiver falando.
+
+4. ABA / SEÇÃO DE CONFIGURAÇÕES (PROVEDOR DE IA + VOZ)
+--------------------------------------------------------------------------------
+- Seletor de provedor de IA:
+  * **Gemini API** (campo de senha/input para colar `geminiApiKey` gratuita do
+    Google AI Studio + campo `geminiModel`, padrão `gemini-2.5-flash`).
+  * **Ollama Local** (campo `ollamaUrl`, padrão `http://localhost:11434`, +
+    campo `ollamaModel`, padrão `gemma3:4b`) — zero token, offline.
+- Seletor de voz:
+  * Dropdown populado via `listVoices()` (priorizando vozes `pt-BR`).
+  * Sliders simples de **velocidade** (`rate`: 0.7 a 1.3) e **tom** (`pitch`).
+  * Botão **"Testar Voz"** para ouvir uma frase rápida.
+- Campo de cidade/coordenadas para o widget de clima.
+
+5. LEITURA DE PLANILHAS (CSV / XLSX) — FOCO NA AGENTE MALU
+--------------------------------------------------------------------------------
+- Adicionar botão **"Importar Planilha (.csv / .xlsx)"** na aba do painel da
+  **Malu (Planilhas & Dados)** (e opcionalmente no painel global).
+- Usar biblioteca **SheetJS (`xlsx`)** no navegador (processamento 100% local,
+  zero gasto de token para ler e resumir).
+- Ao subir uma planilha, exibir:
+  * Nome do arquivo, abas disponíveis, contagem de linhas e colunas.
+  * Pré-visualização compacta das primeiras 10 linhas em tabela rolável.
+  * Resumo rápido automático de colunas numéricas (soma, média, mínimo, máximo).
+- Incluir botão **"Perguntar à Malu sobre esta planilha"** que injeta o resumo
+  e o cabeçalho da tabela como contexto no `Chat`.
+
+6. CHECKLIST DE IMPLEMENTAÇÃO
+--------------------------------------------------------------------------------
+[ ] Conectar `lippeService.js` sem expor chaves no repositório.
+[ ] Criar aba Chat funcional usando `askLippe()` com o prompt do agente ativo.
+[ ] Exibir clima real de São Paulo via Open-Meteo e botão Ouvir Clima.
+[ ] Criar seletor de provedor (Gemini / Ollama) e seletor de voz pt-BR.
+[ ] Adicionar importador CSV/XLSX com prévia + resumo local para a Malu.
+[ ] Manter layout escuro glassmorphism fiel à HUD atual da Abstract Inc.
+================================================================================

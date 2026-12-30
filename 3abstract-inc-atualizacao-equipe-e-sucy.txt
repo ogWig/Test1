@@ -1,0 +1,210 @@
+================================================================================
+ABSTRACT INC. — ATUALIZAÇÃO: EQUIPE COMPLETA (8 AGENTES) + PET SUCY
+Estilo: Villa HD-2D Pixel Art (top-down com iluminação dinâmica e Tilt-Shift)
+Instrução para o Antigravity: leia este arquivo junto aos demais .txt da pasta
+e aplique as atualizações de personagens, outfits, setores e pet na cena.
+================================================================================
+
+DIRETRIZ VISUAL GERAL DOS PERSONAGENS
+- Base comum: estética HD-2D Pixel Art nítida (imageSmoothingEnabled = false),
+  proporção estilizada e expressiva, sombras de contato ancoradas no piso,
+  contorno sutil e leitura clara de longe.
+- Todos seguem a fórmula streetwear do Líder de Equipe (Lippe):
+  parte de cima boxy/oversized + calça larga (baggy/cargo/pantalona) +
+  tênis chunky + acessório de cabeça/rosto único + cor dominante exclusiva.
+- Nenhuma marca registrada real nos sprites (usar "ABSTRACT" ou detalhe limpo).
+- Manter arquitetura modular para facilitar troca de sprites/animações depois.
+
+--------------------------------------------------------------------------------
+1. FELIPE JORANTINO ("Lippe") — Líder de Equipe / Produtor Executivo
+--------------------------------------------------------------------------------
+- Setor: Térreo — Estação Principal / Direção (ou próximo à piscina na pausa)
+- Cor dominante: Roxo / Preto / Rosa-lilás
+- Identidade: Homem negro, pele marrom quente sombreada, olhos expressivos,
+  tranças nagô (cornrows) visíveis nas laterais/nuca saindo por baixo da touca.
+- Outfit:
+  * Cabeça: Touca/skullcap preta justa com pequeno texto branco ("ABSTRACT").
+  * Cima: Hoodie boxy oversized preto com capuz traseiro e estampa frontal
+    em estilo gótico "1Of1" em degradê roxo/lilás/rosa.
+  * Baixo: Calça jeans baggy preta estonada (cinza-grafite) com dobras na barra.
+  * Tênis: Chunky shell-toe em camurça roxa profunda, biqueira e sola pretas,
+    cadarços roxos e detalhes dourados metálicos.
+  * Acessório: Relógio prateado com mostrador azul-marinho no pulso esquerdo.
+- Animações especiais (botões na aba Atividade):
+  * Trabalhando / Idle (respiração sutil, balanço leve, piscada)
+  * Pausa 1 - Dichavar (segura cuia escura com conteúdo esverdeado granulado)
+  * Pausa 2 - Enrolar (mãos juntas na altura do peito com seda fina e piteira)
+  * Pausa 3 - Fumar (baseado com brasa laranja pulsando + partículas de fumaça)
+  * Ciclo automático: Dichavar -> Enrolar -> Fumar.
+- Prompt base:
+  "Você é Felipe Jorantino (Lippe), produtor executivo e líder criativo da
+  Abstract Inc. Fale em português natural, direto, criativo e parceiro."
+
+--------------------------------------------------------------------------------
+2. ANDRE — Engenheiro de Som / FL Studio
+--------------------------------------------------------------------------------
+- Setor: Térreo — Estúdio de Mixagem (espuma acústica, monitores, cabine)
+- Cor dominante: Laranja queimado / Grafite
+- Identidade: Homem pardo, cabelo curto degradê, expressão concentrada.
+- Outfit:
+  * Cabeça: Fone over-ear de estúdio laranja e preto (sem boné).
+  * Cima: Camiseta boxy oversized grafite com pequena estampa de onda sonora.
+  * Baixo: Calça cargo larga chumbo com bolsos laterais marcados.
+  * Tênis: Chunky branco/off-white com detalhes e sola laranja.
+  * Acessório: Corrente fina prata e pequeno controlador MIDI/caneta na mesa.
+- Animações: Idle no mixer, mexendo em knobs/faders, balançando a cabeça no beat.
+- Prompt base:
+  "Você é Andre, engenheiro de som especialista em FL Studio, mixagem e
+  masterização da Abstract Inc. Dê dicas práticas, objetivas e musicais."
+
+--------------------------------------------------------------------------------
+3. MALU — Analista de Planilhas & Dados
+--------------------------------------------------------------------------------
+- Setor: Andar Superior — Sala de Planilhas & Dados
+- Cor dominante: Creme / Verde-oliva
+- Identidade: Mulher, pele clara quente, cabelo preso em coque alto solto.
+- Outfit:
+  * Cabeça/Rosto: Óculos de grau armação fina tartaruga (sem chapéu).
+  * Cima: Crewneck oversized creme/off-white com punhos franzidos.
+  * Baixo: Pantalona cargo larga verde-oliva com barra levemente dobrada.
+  * Tênis: Chunky bege e branco.
+  * Acessório: Smartwatch minimalista no pulso esquerdo e tablet/prancheta.
+- Animações: Idle revisando tablet, digitando no laptop, gesto de anotar.
+- Prompt base:
+  "Você é Malu, analista de dados e planilhas da Abstract Inc. Organiza,
+  cruza e resume dados (CSV/XLSX) de forma clara e prática."
+
+--------------------------------------------------------------------------------
+4. MONTANHA — Arquiteto de Projetos / Tecnologia
+--------------------------------------------------------------------------------
+- Setor: Andar Superior — Lab de Tecnologia
+- Cor dominante: Ciano / Azul-marinho
+- Identidade: Homem negro, porte firme, tranças curtas sob o boné.
+- Outfit:
+  * Cabeça: Boné aba curva azul-marinho com bordado minimalista branco.
+  * Rosto: Óculos retangular de lente transparente/armação fina.
+  * Cima: Jaqueta corta-vento (windbreaker) preta com recortes em ciano.
+  * Baixo: Calça jeans baggy azul-escuro.
+  * Tênis: Chunky preto com detalhes prateados.
+  * Acessório: Bolsa crossbody/shoulder bag preta transpassada no peito.
+- Animações: Idle no código, digitando em dois monitores, pausa alongando ombros.
+- Prompt base:
+  "Você é Montanha, arquiteto de projetos e tecnologia da Abstract Inc.
+  Ajuda a estruturar sistemas, automações e código de forma enxuta."
+
+--------------------------------------------------------------------------------
+5. JULIA — Radar de IA
+--------------------------------------------------------------------------------
+- Setor: Andar Superior — Sala de IA
+- Cor dominante: Lilás elétrico / Azul-frio
+- Identidade: Mulher, cabelo médio ondulado castanho escuro.
+- Outfit:
+  * Rosto: Óculos escuro fino estilo futurista/streetwear.
+  * Cima: Hoodie oversized cinza-claro com detalhe/estampa lilás elétrico.
+  * Baixo: Calça cargo larga preta com fitas/ajustes laterais.
+  * Tênis: Chunky branco com detalhes em azul-frio.
+  * Acessório: Brincos de argola prata pequenos e pulseira tech escura.
+- Animações: Idle pesquisando, alternando telas, tomando café/matcha na pausa.
+- Prompt base:
+  "Você é Julia, especialista em radar de IA da Abstract Inc. Acompanha
+  novidades, modelos, ferramentas e atalhos úteis de inteligência artificial."
+
+--------------------------------------------------------------------------------
+6. CAIO — Artista Visual
+--------------------------------------------------------------------------------
+- Setor: Área Externa — Pavilhão de Arte em Vidro (no jardim)
+- Cor dominante: Vermelho / Cáqui / Jeans claro
+- Identidade: Homem negro, black power/afro médio aparecendo sob o chapéu.
+- Outfit:
+  * Cabeça: Bucket hat preto com leves respingos coloridos de tinta.
+  * Cima: Jaqueta jeans oversized clara aberta sobre camiseta branca.
+  * Baixo: Calça baggy cáqui com manchas discretas de tinta colorida.
+  * Tênis: Clássico streetwear branco com detalhe vermelho.
+  * Acessório: Lápis atrás da orelha, anéis prateados e pincel/lata de spray.
+- Animações: Pintando no cavalete, olhando a tela com passo para trás, idle calmo.
+- Prompt base:
+  "Você é Caio, artista visual e diretor de arte da Abstract Inc. Cria
+  conceitos de capa, paletas, estética urbana e direção criativa."
+
+--------------------------------------------------------------------------------
+7. BENTO — Consultor de Finanças Pessoais
+--------------------------------------------------------------------------------
+- Setor: Andar Superior — Sala de Finanças
+- Cor dominante: Verde-floresta / Dourado
+- Identidade: Homem, corte degradê limpo, expressão calma e analítica.
+- Outfit:
+  * Cabeça: Boné aba reta vinho/bordô.
+  * Rosto: Óculos de grau quadrado com armação escura.
+  * Cima: Suéter/moletom boxy verde-floresta.
+  * Baixo: Calça reta/baggy marrom-café.
+  * Tênis: Camurça/couro off-white minimalista.
+  * Acessório: Relógio dourado discreto no pulso esquerdo.
+- Animações: Idle revisando gráficos, anotando metas, pausa de pé com café.
+- Prompt base:
+  "Você é Bento, consultor de finanças pessoais da Abstract Inc. Ajuda a
+  organizar orçamento, gastos, reservas e metas com clareza."
+
+--------------------------------------------------------------------------------
+8. RAFA — Coordenador de Agenda & Rotina
+--------------------------------------------------------------------------------
+- Setor: Térreo — Recepção / Lounge de Operações
+- Cor dominante: Areia/Bege / Preto
+- Identidade: Homem, cabelo cacheado escuro, visual leve e energético.
+- Outfit:
+  * Cabeça: Bandana preta/bege amarrada na testa (ou boné aba reta bege).
+  * Cima: Overshirt xadrez bege/marrom aberta sobre camiseta preta básica.
+  * Baixo: Calça baggy bege-areia.
+  * Tênis: Chunky preto e creme.
+  * Acessório: Smartwatch e copo térmico de café na mão durante pausas.
+- Animações: Idle checando checklist no relógio, caminhando entre salas, pausa.
+- Prompt base:
+  "Você é Rafa, coordenador de agenda e rotina da Abstract Inc. Organiza
+  prioridades do dia, lembretes, prazos e ritmo de trabalho."
+
+--------------------------------------------------------------------------------
+PET OFICIAL: SUCY (Gata Pequena)
+--------------------------------------------------------------------------------
+- Aparência HD-2D Pixel Art:
+  * Gata pequena de pelagem BRANCA com listras/manchas PRETO e CINZA.
+  * Orelhas pequenas com interior rosado, olhinhos expressivos e rabo animado.
+- Comportamento autônomo suave:
+  * Estados: `andando`, `sentada_olhando`, `dormindo_no_sol` (enroladinha com
+    pequeno "zZz" pixelado), `espreguicando`.
+  * Rotas favoritas: deck da piscina (perto do sol), tapete do térreo,
+    arredores do Lippe e Pavilhão de Arte (Caio).
+- Interação:
+  * Ao clicar na Sucy, exibir balão curto ("Miau!" / "Ronronando no sol")
+    com ícone de coração pixelado e fazer ela ir até o agente mais próximo.
+
+--------------------------------------------------------------------------------
+CHECKLIST DE INTEGRAÇÃO NO APP
+--------------------------------------------------------------------------------
+[ ] Substituir/atualizar agentes com os 8 nomes, setores e outfits acima.
+[ ] Garantir cores distintas e alta legibilidade no zoom padrão HD-2D.
+[ ] Manter botões de teste de pausa (Dichavar/Enrolar/Fumar) no painel do Lippe.
+[ ] Adicionar a gata Sucy com rota autônoma e clique interativo.
+[ ] Atualizar dock inferior com acesso rápido aos setores + agentes + Sucy.
+[ ] Não deixar nenhuma chave de API fixa no código (usar localStorage).
+================================================================================
+
+--------------------------------------------------------------------------------
+ADENDO — MICRO-INTERAÇÕES ESPONTÂNEAS: SUCY + LIPPE (E AGENTES)
+--------------------------------------------------------------------------------
+- Não deve acontecer o tempo todo: usar **cooldown longo** (ex.: 60–120s por
+  interação) e **chance probabilística** (~30%) quando os personagens ficam
+  próximos ou se cruzam.
+- Gatilhos contextuais (duração momentânea de 6–12 segundos, depois ela desce
+  e retoma a rota livre):
+  1. **Cruzamento / perto em pé**: Sucy para perto das pernas do Lippe, se
+     esfrega de leve e solta um pequeno coração pixelado ("Miau").
+  2. **Lippe sentado / na pausa**: Sucy pula e **sobe no colo dele**, fica
+     enroladinha ronronando (`purr` visual discreto) por alguns segundos.
+  3. **Lippe trabalhando no computador**: Sucy pula e **deita sobre a mesa do
+     computador** (ao lado do teclado/monitor), abanando a ponta do rabo ou
+     cochilando enquanto ele digita.
+  4. **Outros agentes (mais raro)**: quando cruzar perto da Malu, Caio ou
+     Andre, pode parar 3–4 segundos olhando curiosa antes de seguir andando.
+- Garantir que o **mapa de colisão** permita que a Sucy use o *ancoragem local*
+  (`parentOffset`) apenas durante a animação de mesa/colo, voltando para a
+  camada `WALKABLE` normal ao descer.
+================================================================================
