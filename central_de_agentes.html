@@ -6,7 +6,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b0910" />
-  <title>Abstract Inc. — Villa HD-2D</title>
+  <title>Abstract Inc. — Build 17</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307050c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23ffffff' text-anchor='middle'%3E%CE%94%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307050c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23ffffff' text-anchor='middle'%3E%CE%94%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -42,16 +44,114 @@
     .custom-scroll::-webkit-scrollbar-thumb { background: rgba(124, 58, 237, 0.55); border-radius: 99px; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Boot Splash Screen */
+    #boot-splash {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      background: radial-gradient(circle at 50% 42%, rgba(88, 28, 135, 0.34), rgba(7, 5, 12, 0.98) 62%);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+    #boot-splash.is-leaving { opacity: 0; transform: scale(1.06); pointer-events: none; }
+    .boot-logo-wrap {
+      width: 96px; height: 82px; color: #f8fafc;
+      filter: drop-shadow(0 0 22px rgba(139, 92, 246, 0.55));
+      animation: logoFloat 2.8s ease-in-out infinite;
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0px); filter: drop-shadow(0 0 18px rgba(139, 92, 246, 0.45)); }
+      50% { transform: translateY(-4px); filter: drop-shadow(0 0 30px rgba(167, 139, 250, 0.78)); }
+    }
+    /* Monitor Power-On Flash */
+    #monitor-flash {
+      position: fixed; inset: 0; z-index: 55; pointer-events: none; opacity: 0;
+      background: linear-gradient(180deg, rgba(167,139,250,0) 0%, rgba(167,139,250,0.45) 48%, rgba(255,255,255,0.92) 50%, rgba(56,189,248,0.45) 52%, rgba(56,189,248,0) 100%);
+    }
+    #monitor-flash.is-powering { animation: crtPowerOn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes crtPowerOn {
+      0% { opacity: 0; transform: scaleY(0.02); }
+      35% { opacity: 1; transform: scaleY(0.06); }
+      75% { opacity: 0.7; transform: scaleY(1); }
+      100% { opacity: 0; transform: scaleY(1); }
+    }
+    #scene-canvas.is-hover-monitor { cursor: pointer !important; }
   </style>
 </head>
 <body class="text-violet-50">
+  <!-- Animated Boot Splash Screen (unlocks browser audio for FL-style startup chime) -->
+  <div id="boot-splash">
+    <div class="text-center space-y-1">
+      <div class="text-2xl sm:text-3xl font-light tracking-[0.34em] text-white pl-[0.34em]">ΔBSTRΔCT</div>
+      <div class="text-xs italic text-violet-300/85">"Som, código e visão."</div>
+    </div>
+    <button id="btn-enter-studio" class="mt-2 px-7 py-3 rounded-2xl bg-violet-700 hover:bg-violet-600 active:scale-95 text-white text-xs sm:text-sm font-bold tracking-wider uppercase border border-violet-400/50 shadow-[0_0_28px_rgba(124,58,237,0.45)] transition">
+      Entrar no Estúdio
+    </button>
+    <div class="text-[10px] text-stone-500 font-mono">Build 17 • Clique para iniciar áudio e cenário</div>
+  </div>
+  <div id="monitor-flash"></div>
+
+  <!-- Central de Ideias e Planejamento Modal (opened ONLY by clicking the black studio monitor) -->
+  <div id="ideas-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-sm">
+    <div class="glass-bar w-full max-w-3xl max-h-[88dvh] rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-violet-500/40">
+      <div class="p-4 border-b border-violet-400/20 flex items-center justify-between gap-3 bg-black/35">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-black/80 border border-violet-500/40 p-1.5 text-white shrink-0"><span class="font-serif text-lg leading-none text-white">Δ</span></div>
+          <div class="min-w-0">
+            <div class="text-sm sm:text-base font-extrabold text-violet-50 truncate">Central de Ideias &amp; Planejamento</div>
+            <div class="text-[10px] text-violet-300/80">Estúdio Preto • Salvo localmente no seu navegador (sem IA)</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-ideas-sfx" class="px-2.5 py-1.5 rounded-xl bg-violet-900/45 border border-violet-500/35 text-[10px] font-bold text-violet-200 hover:bg-violet-800/60 transition">🔊 SFX: ON</button>
+          <button id="btn-close-ideas" class="p-2 rounded-xl hover:bg-white/10 text-stone-300 hover:text-white transition" title="Fechar (Esc)"><i data-lucide="x" class="w-4 h-4"></i></button>
+        </div>
+      </div>
+
+      <div id="ideas-stats" class="px-4 py-2 border-b border-violet-400/10 flex flex-wrap items-center gap-2 text-[10px] bg-black/20"></div>
+
+      <div class="p-4 overflow-y-auto custom-scroll flex-1 space-y-4 select-text">
+        <!-- New Idea Form -->
+        <form id="ideas-form" class="p-3 rounded-2xl bg-black/35 border border-violet-500/25 space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="idea-title" type="text" required placeholder="Título da ideia..." class="sm:col-span-2 rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-violet-50 placeholder-stone-400 focus:outline-none focus:border-violet-500" />
+            <select id="idea-status" class="rounded-xl bg-black/50 border border-white/15 px-2.5 py-2 text-xs text-violet-50 focus:outline-none focus:border-violet-500">
+              <option value="Planejado">Planejado</option>
+              <option value="Em desenvolvimento">Em desenvolvimento</option>
+              <option value="Implementado">Implementado</option>
+            </select>
+          </div>
+          <textarea id="idea-desc" rows="2" placeholder="Descrição rápida ou detalhes..." class="w-full rounded-xl bg-black/50 border border-white/15 px-3 py-2 text-xs text-violet-50 placeholder-stone-400 focus:outline-none focus:border-violet-500"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <select id="idea-cat" class="flex-1 min-w-[200px] rounded-xl bg-black/50 border border-white/15 px-2.5 py-2 text-xs text-violet-50 focus:outline-none focus:border-violet-500"></select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-violet-700 hover:bg-violet-600 text-white text-xs font-bold transition">+ Adicionar Ideia</button>
+          </div>
+        </form>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="idea-search" type="text" placeholder="Buscar ideia..." class="flex-1 min-w-[160px] rounded-xl bg-black/40 border border-white/15 px-3 py-1.5 text-xs text-violet-50 placeholder-stone-400 focus:outline-none focus:border-violet-500" />
+          <select id="idea-filter-cat" class="rounded-xl bg-black/50 border border-white/15 px-2.5 py-1.5 text-xs text-violet-50"></select>
+          <select id="idea-filter-status" class="rounded-xl bg-black/50 border border-white/15 px-2.5 py-1.5 text-xs text-violet-50">
+            <option value="">Todos os status</option>
+            <option value="Planejado">Planejado</option>
+            <option value="Em desenvolvimento">Em desenvolvimento</option>
+            <option value="Implementado">Implementado</option>
+          </select>
+        </div>
+
+        <!-- Ideas List -->
+        <div id="ideas-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
   <canvas id="scene-canvas"></canvas>
   <div id="vignette"></div>
 
   <!-- Top Bar -->
   <header class="fixed top-0 left-0 right-0 z-20 px-2.5 sm:px-3 pt-[max(0.6rem,env(safe-area-inset-top))] flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
     <div class="glass-bar pointer-events-auto rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-xl">
-      <div class="w-8 h-8 rounded-xl bg-violet-700/20 border border-violet-500/50 flex items-center justify-center text-violet-300 font-black text-sm">A</div>
+      <div class="w-9 h-9 rounded-xl bg-black/70 border border-violet-500/45 p-1.5 flex items-center justify-center text-white shadow-inner"><span class="font-serif text-lg leading-none text-white">Δ</span></div>
       <div>
         <div class="text-sm font-extrabold tracking-wide leading-none text-violet-50">ABSTRACT INC.</div>
         <div class="hidden sm:block text-[10px] italic text-violet-300/85 mt-0.5">"Som, código e visão."</div>
@@ -2066,6 +2166,30 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, s * 0.5, 0, Math.PI * 2); ctx.fill();
       }
 
+      // Interactive black studio monitor hover highlight (Build 16)
+      if (isHoveringMonitor && !debugColliders) {
+        const mx = MONITOR_HITBOX.x * WORLD_W, my = MONITOR_HITBOX.y * WORLD_H;
+        const mw = MONITOR_HITBOX.w * WORLD_W, mh = MONITOR_HITBOX.h * WORLD_H;
+        const pulseA = 0.55 + Math.sin(t * 5) * 0.25;
+        ctx.save();
+        ctx.strokeStyle = `rgba(167, 139, 250, ${pulseA.toFixed(2)})`;
+        ctx.fillStyle = `rgba(124, 58, 237, ${(pulseA * 0.22).toFixed(2)})`;
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(mx, my, mw, mh);
+        ctx.strokeRect(mx, my, mw, mh);
+        const tag = '⚡ Central de Ideias';
+        ctx.font = 'bold 10px Inter, system-ui, sans-serif';
+        const tw = ctx.measureText(tag).width + 14;
+        ctx.fillStyle = 'rgba(10, 8, 16, 0.92)';
+        ctx.fillRect(mx + mw / 2 - tw / 2, my - 22, tw, 18);
+        ctx.strokeStyle = 'rgba(167, 139, 250, 0.8)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(mx + mw / 2 - tw / 2, my - 22, tw, 18);
+        ctx.fillStyle = '#ede9fe'; ctx.textAlign = 'center';
+        ctx.fillText(tag, mx + mw / 2, my - 9.5);
+        ctx.restore();
+      }
+
       // Optional F2 Collision Debug Overlay (borders + isometric polygons)
       if (debugColliders) {
         SOLID_RECTS.forEach((r) => {
@@ -2132,6 +2256,7 @@
       keys[k] = true;
       if (k === 'f2') toggleDebug();
       if (debugColliders && k === 'enter' && ceDraftPts.length >= 3) closeDraftPolygon();
+      if (k === 'escape' && !document.getElementById('ideas-modal').classList.contains('hidden')) { closeIdeasModal(); return; }
       if (debugColliders && k === 'escape' && ceDraftPts.length > 0) { ceDraftPts = []; showToast('Rascunho cancelado'); }
     });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
@@ -2158,7 +2283,22 @@
     let drag = false, lx = 0, ly = 0, sx = 0, sy = 0;
     canvas.addEventListener('pointerdown', (e) => { drag = true; lx = sx = e.clientX; ly = sy = e.clientY; canvas.setPointerCapture(e.pointerId); });
     canvas.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag) {
+        if (!debugColliders) {
+          const wxH = (e.clientX - vw * 0.5) / cam.zoom + cam.x;
+          const wyH = (e.clientY - vh * 0.5) / cam.zoom + cam.y;
+          const nxH = wxH / WORLD_W, nyH = wyH / WORLD_H;
+          isHoveringMonitor = (
+            nxH >= MONITOR_HITBOX.x && nxH <= MONITOR_HITBOX.x + MONITOR_HITBOX.w &&
+            nyH >= MONITOR_HITBOX.y && nyH <= MONITOR_HITBOX.y + MONITOR_HITBOX.h
+          );
+          canvas.classList.toggle('is-hover-monitor', isHoveringMonitor);
+        } else {
+          isHoveringMonitor = false;
+          canvas.classList.remove('is-hover-monitor');
+        }
+        return;
+      }
       cam.x -= (e.clientX - lx) / cam.zoom;
       cam.y -= (e.clientY - ly) / cam.zoom;
       lx = e.clientX; ly = e.clientY;
@@ -2216,9 +2356,16 @@
           document.getElementById('ce-hint').textContent = `${ceDraftPts.length} ponto(s) — Enter fecha`;
           return;
         }
+        // Check Black Studio Monitor click -> Central de Ideias!
+        if (nx >= MONITOR_HITBOX.x && nx <= MONITOR_HITBOX.x + MONITOR_HITBOX.w &&
+            ny >= MONITOR_HITBOX.y && ny <= MONITOR_HITBOX.y + MONITOR_HITBOX.h) {
+          openIdeasModal();
+          return;
+        }
         // Check Sucy click
         if (Math.hypot(wx - sucy.x * WORLD_W, wy - (sucy.y * WORLD_H - 16)) < 26) {
           sucy.heartTimer = 2.6;
+          playSucyMeow();
           showToast('Sucy: Miau! Ronronando no sol');
           return;
         }
@@ -2593,8 +2740,9 @@
       });
       const sb = document.createElement('button');
       sb.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap bg-white/5 hover:bg-white/15 border border-white/10 transition flex items-center gap-1';
+      sb.title = 'Ir até a Sucy e fazer carinho';
       sb.innerHTML = '<span>🐱</span><span>Sucy</span>';
-      sb.onclick = () => { cam.x = sucy.x * WORLD_W; cam.y = sucy.y * WORLD_H; clampCamera(); sucy.heartTimer = 2.6; showToast('Sucy: Miau!'); };
+      sb.onclick = () => { ensureAudioCtx(); cam.x = sucy.x * WORLD_W; cam.y = sucy.y * WORLD_H; clampCamera(); sucy.heartTimer = 2.6; playSucyMeow(); showToast('Sucy: Miau!'); };
       dock.appendChild(sb);
     }
 
@@ -2669,11 +2817,11 @@
       b.onclick = () => { cam.goalZoom = Math.max(getMinZoom(), Math.min(3.0, cam.goalZoom + (b.dataset.zoom === 'in' ? 0.25 : -0.25))); };
     });
     document.getElementById('btn-export-json').onclick = () => {
-      const bundle = { version: 2, agents, colliders: SOLID_POLYS };
+      const bundle = { version: 3, agents, colliders: SOLID_POLYS, ideas };
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
-      a.download = 'abstract-inc-backup.json'; a.click(); URL.revokeObjectURL(a.href);
-      showToast('Backup completo salvo (agentes + colisões)!');
+      a.download = 'abstract-inc-backup.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+      showToast('Backup salvo (agentes + colisões + ideias)!');
     };
     document.getElementById('input-import-json').onchange = (e) => {
       const f = e.target.files[0]; if (!f) return;
@@ -2685,17 +2833,366 @@
           else if (d && typeof d === 'object') {
             if (Array.isArray(d.agents)) { d.agents.forEach((s) => { const t = agents.find((a) => a.id === s.id); if (t && s.prompt) t.prompt = s.prompt; }); saveAgents(); }
             if (Array.isArray(d.colliders)) { SOLID_POLYS = d.colliders; saveColliders(); }
-            showToast('Backup completo importado (agentes + colisões)!');
+            if (Array.isArray(d.ideas)) { ideas = d.ideas; saveIdeas(); if (!document.getElementById('ideas-modal').classList.contains('hidden')) renderIdeasModal(); }
+            showToast('Backup importado (agentes + colisões + ideias)!');
           }
         } catch { showToast('JSON inválido'); }
       };
       r.readAsText(f);
+      e.target.value = '';
     };
 
     try {
       const savedMusic = localStorage.getItem(MUSIC_KEY);
       if (savedMusic) { document.getElementById('input-music-url').value = savedMusic; loadMusicEmbed(savedMusic); musicPulse = false; document.getElementById('btn-toggle-pulse').textContent = 'Pulsar Caixas: OFF'; }
     } catch {}
+
+
+    // -----------------------------------------------------------------
+    // BUILD 17: SFX ENGINE (Web Audio synth + assets/sfx/*.wav & *.mp3)
+    // -----------------------------------------------------------------
+    const SFX_KEY = 'abstract_inc_sfx_enabled_v1';
+    let sfxEnabled = (() => {
+      try { const v = localStorage.getItem(SFX_KEY); return v === null ? true : v === 'true'; } catch { return true; }
+    })();
+    function setSfxEnabled(val) {
+      sfxEnabled = !!val;
+      try { localStorage.setItem(SFX_KEY, String(sfxEnabled)); } catch {}
+      const btn = document.getElementById('btn-ideas-sfx');
+      if (btn) btn.textContent = sfxEnabled ? '🔊 SFX: ON' : '🔇 SFX: OFF';
+    }
+
+    let audioCtx = null;
+    function ensureAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function tryPlaySfxFile(path, volume = 0.55) {
+      return new Promise((resolve) => {
+        let settled = false;
+        const done = (ok) => { if (!settled) { settled = true; resolve(ok); } };
+        const el = new Audio(path);
+        el.preload = 'auto';
+        el.volume = Math.max(0, Math.min(1, volume));
+        el.onended = () => done(true);
+        el.onerror = () => done(false);
+        const p = el.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => done(true)).catch(() => done(false));
+        } else {
+          done(true);
+        }
+      });
+    }
+
+    async function playStartupSound() {
+      if (!sfxEnabled) return;
+      const okMp3 = await tryPlaySfxFile('assets/sfx/startup.mp3', 0.65);
+      if (okMp3) return;
+      const okWav = await tryPlaySfxFile('assets/sfx/startup.wav', 0.65);
+      if (okWav) return;
+      // Subtle studio-chime fallback via Web Audio while user hasn't dropped startup.mp3
+      const ctxA = ensureAudioCtx();
+      if (!ctxA) return;
+      const nowA = ctxA.currentTime;
+      [261.63, 329.63, 392.0, 523.25].forEach((freq, i) => {
+        const osc = ctxA.createOscillator();
+        const g = ctxA.createGain();
+        osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, nowA + i * 0.055);
+        g.gain.setValueAtTime(0.0001, nowA + i * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.075, nowA + i * 0.055 + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, nowA + i * 0.055 + 0.85);
+        osc.connect(g); g.connect(ctxA.destination);
+        osc.start(nowA + i * 0.055);
+        osc.stop(nowA + i * 0.055 + 0.9);
+      });
+    }
+
+    async function playMonitorOnSound() {
+      if (!sfxEnabled) return;
+      const okMp3 = await tryPlaySfxFile('assets/sfx/monitor.mp3', 0.5);
+      if (okMp3) return;
+      const okWav = await tryPlaySfxFile('assets/sfx/monitor.wav', 0.5);
+      if (okWav) return;
+      const ctxA = ensureAudioCtx();
+      if (!ctxA) return;
+      const nowA = ctxA.currentTime;
+      const osc = ctxA.createOscillator();
+      const g = ctxA.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, nowA);
+      osc.frequency.exponentialRampToValueAtTime(880, nowA + 0.14);
+      g.gain.setValueAtTime(0.0001, nowA);
+      g.gain.exponentialRampToValueAtTime(0.08, nowA + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, nowA + 0.28);
+      osc.connect(g); g.connect(ctxA.destination);
+      osc.start(nowA); osc.stop(nowA + 0.3);
+    }
+
+    let lastKeyTick = 0;
+    function playKeyTick() {
+      if (!sfxEnabled) return;
+      const nowMs = performance.now();
+      if (nowMs - lastKeyTick < 42) return;
+      lastKeyTick = nowMs;
+      const ctxA = ensureAudioCtx();
+      if (!ctxA) return;
+      const nowA = ctxA.currentTime;
+      const osc = ctxA.createOscillator();
+      const g = ctxA.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1100 + Math.random() * 240, nowA);
+      g.gain.setValueAtTime(0.012, nowA);
+      g.gain.exponentialRampToValueAtTime(0.0001, nowA + 0.022);
+      osc.connect(g); g.connect(ctxA.destination);
+      osc.start(nowA); osc.stop(nowA + 0.025);
+    }
+
+    const SUCY_MEOW_FILES = [
+      'assets/sfx/sucy-miau-1.wav',
+      'assets/sfx/sucy-miau-2.wav',
+      'assets/sfx/sucy-miau-3.wav',
+    ];
+    let lastSucyMeowIdx = -1;
+    async function playSucyMeow() {
+      if (!sfxEnabled) return;
+      ensureAudioCtx();
+      const candidates = SUCY_MEOW_FILES.map((p, i) => ({ p, i })).filter((x) => x.i !== lastSucyMeowIdx);
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      lastSucyMeowIdx = pick.i;
+      if (await tryPlaySfxFile(pick.p, 0.72)) return;
+      for (const alt of [...candidates.filter((c) => c.i !== pick.i).map((c) => c.p), 'assets/sfx/sucy-miau.wav', 'assets/sfx/sucy-miau.mp3']) {
+        if (await tryPlaySfxFile(alt, 0.72)) return;
+      }
+    }
+
+    // Boot splash handler
+    document.getElementById('btn-enter-studio').onclick = () => {
+      ensureAudioCtx();
+      playStartupSound();
+      const splash = document.getElementById('boot-splash');
+      splash.classList.add('is-leaving');
+      setTimeout(() => { splash.style.display = 'none'; }, 680);
+    };
+
+    // -----------------------------------------------------------------
+    // BUILD 16: INTERACTIVE BLACK STUDIO MONITOR -> CENTRAL DE IDEIAS
+    // -----------------------------------------------------------------
+    const MONITOR_HITBOX = { x: 0.168, y: 0.315, w: 0.068, h: 0.065 };
+    let isHoveringMonitor = false;
+
+    const IDEA_CATEGORIES = [
+      'Funcionalidades futuras',
+      'Melhorias dos agentes',
+      'Animações e comportamentos',
+      'Melhorias dos ambientes',
+      'Sistemas de comunicação',
+      'Painéis de controle',
+      'Integrações e APIs',
+    ];
+    const IDEA_STATUSES = ['Planejado', 'Em desenvolvimento', 'Implementado'];
+    const IDEAS_KEY = 'abstract_inc_ideas_v1';
+    const DEFAULT_IDEAS = [
+      {
+        id: 'idea-studio-ref',
+        title: 'Adaptar estúdio preto (monitores de referência + LED hexagonal)',
+        desc: 'Substituir a luminária esquerda por monitor de referência e adicionar par na direita atrás da xícara, mantendo paredes intactas.',
+        category: 'Melhorias dos ambientes',
+        status: 'Planejado',
+      },
+      {
+        id: 'idea-sfx-fl',
+        title: 'Integrar efeitos sonoros feitos no FL Studio (assets/sfx/)',
+        desc: 'Startup, monitor, passos, teclado, ronronar e 3 miados .wav aleatórios da Sucy.',
+        category: 'Melhorias dos ambientes',
+        status: 'Em desenvolvimento',
+      },
+      {
+        id: 'idea-sprites-6',
+        title: 'Sprites HD-2D dos outros 6 agentes + Sprite Sheets dos GIFs',
+        desc: 'Andre, Montanha, Julia, Caio, Bento e Rafa no estilo @abstract_inc_hd2d.',
+        category: 'Animações e comportamentos',
+        status: 'Planejado',
+      },
+      {
+        id: 'idea-admin-demo',
+        title: 'Modo Admin vs. Modo Demo/Visitante',
+        desc: 'Esconder F2, Config e Prompt quando abrir em outros celulares para apresentar ou vender.',
+        category: 'Painéis de controle',
+        status: 'Planejado',
+      },
+      {
+        id: 'idea-kitchen',
+        title: 'Estudar cozinha / sala de convivência (frigobar e bancada)',
+        desc: 'Avaliar espaço livre ou nova aba de cenário sem quebrar as 43 colisões.',
+        category: 'Melhorias dos ambientes',
+        status: 'Planejado',
+      },
+      {
+        id: 'idea-pathfinding-astar',
+        title: 'Navegação inteligente com desvio de paredes (Pathfinding / A*)',
+        desc: 'Mapear a zona andável da casa para que, ao clicar em qualquer canto do mapa, o personagem faça as curvas automaticamente pelas portas e corredores sem precisar corrigir a rota (definir se fazemos aqui ou no Antigravity).',
+        category: 'Melhorias dos agentes',
+        status: 'Planejado',
+      },
+      {
+        id: 'idea-lippe-orch',
+        title: 'Lippe coordenador + modelos separados por agente (Antigravity)',
+        desc: 'Chat global, delegação compacta (Caveman), aprovação final e bolinha de voz em tempo real.',
+        category: 'Integrações e APIs',
+        status: 'Planejado',
+      },
+    ];
+
+    let ideas = (() => {
+      try {
+        const raw = localStorage.getItem(IDEAS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            const seedIds = ['idea-pathfinding-astar'];
+            let changed = false;
+            seedIds.forEach((sid) => {
+              if (!parsed.some((it) => it && it.id === sid)) {
+                const seed = DEFAULT_IDEAS.find((d) => d.id === sid);
+                if (seed) { parsed.unshift(structuredClone(seed)); changed = true; }
+              }
+            });
+            if (changed) { try { localStorage.setItem(IDEAS_KEY, JSON.stringify(parsed)); } catch {} }
+            return parsed;
+          }
+        }
+      } catch {}
+      return structuredClone(DEFAULT_IDEAS);
+    })();
+    function saveIdeas() {
+      try { localStorage.setItem(IDEAS_KEY, JSON.stringify(ideas)); } catch {}
+    }
+
+    function statusBadgeClass(st) {
+      if (st === 'Implementado') return 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40';
+      if (st === 'Em desenvolvimento') return 'bg-sky-500/20 text-sky-300 border-sky-400/40';
+      return 'bg-violet-700/35 text-violet-200 border-violet-400/40';
+    }
+
+    function renderIdeasModal() {
+      const catSel = document.getElementById('idea-cat');
+      const fCat = document.getElementById('idea-filter-cat');
+      if (catSel && !catSel.options.length) {
+        IDEA_CATEGORIES.forEach((c) => {
+          const o = document.createElement('option'); o.value = o.textContent = c; catSel.appendChild(o);
+        });
+        fCat.innerHTML = '<option value="">Todas as categorias</option>' + IDEA_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+      setSfxEnabled(sfxEnabled);
+
+      const q = (document.getElementById('idea-search').value || '').toLowerCase().trim();
+      const selCat = fCat.value;
+      const selSt = document.getElementById('idea-filter-status').value;
+
+      const cPlan = ideas.filter((i) => i.status === 'Planejado').length;
+      const cDev = ideas.filter((i) => i.status === 'Em desenvolvimento').length;
+      const cDone = ideas.filter((i) => i.status === 'Implementado').length;
+      document.getElementById('ideas-stats').innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-white/10 text-violet-100 font-bold">${ideas.length} ideias</span>
+        <span class="px-2 py-0.5 rounded-full bg-violet-700/30 text-violet-200 border border-violet-400/30">${cPlan} planejado</span>
+        <span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30">${cDev} em dev</span>
+        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">${cDone} implementado</span>
+      `;
+
+      const filtered = ideas.filter((it) => {
+        if (selCat && it.category !== selCat) return false;
+        if (selSt && it.status !== selSt) return false;
+        if (q && !`${it.title} ${it.desc} ${it.category}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const listEl = document.getElementById('ideas-list');
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="text-center text-xs text-stone-400 py-8">Nenhuma ideia encontrada com esses filtros.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.map((it) => `
+        <div class="p-3 rounded-2xl bg-black/35 border border-white/10 hover:border-violet-500/35 transition flex flex-col gap-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="font-bold text-xs text-violet-50">${escapeHtml(it.title)}</div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-cycle-id="${escapeHtml(it.id)}" class="px-2 py-0.5 rounded-full text-[10px] font-bold border transition ${statusBadgeClass(it.status)}" title="Clique para mudar o status">${escapeHtml(it.status)}</button>
+              <button data-del-id="${escapeHtml(it.id)}" class="px-1.5 py-0.5 rounded-lg text-[10px] text-stone-400 hover:text-red-300 hover:bg-red-900/30 transition" title="Excluir">✕</button>
+            </div>
+          </div>
+          ${it.desc ? `<div class="text-[11px] text-stone-300 leading-relaxed">${escapeHtml(it.desc)}</div>` : ''}
+          <div class="text-[10px] text-violet-300/80 font-medium">${escapeHtml(it.category)}</div>
+        </div>
+      `).join('');
+
+      listEl.querySelectorAll('[data-cycle-id]').forEach((b) => {
+        b.onclick = () => {
+          const item = ideas.find((x) => x.id === b.dataset.cycleId);
+          if (!item) return;
+          const idx = IDEA_STATUSES.indexOf(item.status);
+          item.status = IDEA_STATUSES[(idx + 1) % IDEA_STATUSES.length];
+          saveIdeas(); playKeyTick(); renderIdeasModal();
+        };
+      });
+      listEl.querySelectorAll('[data-del-id]').forEach((b) => {
+        b.onclick = () => {
+          ideas = ideas.filter((x) => x.id !== b.dataset.delId);
+          saveIdeas(); playKeyTick(); renderIdeasModal();
+        };
+      });
+    }
+
+    function openIdeasModal() {
+      const flash = document.getElementById('monitor-flash');
+      if (flash) {
+        flash.classList.remove('is-powering');
+        void flash.offsetWidth;
+        flash.classList.add('is-powering');
+      }
+      playMonitorOnSound();
+      renderIdeasModal();
+      setTimeout(() => {
+        document.getElementById('ideas-modal').classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }, 160);
+    }
+
+    function closeIdeasModal() {
+      document.getElementById('ideas-modal').classList.add('hidden');
+    }
+
+    document.getElementById('btn-close-ideas').onclick = closeIdeasModal;
+    document.getElementById('ideas-modal').onclick = (e) => { if (e.target.id === 'ideas-modal') closeIdeasModal(); };
+    document.getElementById('btn-ideas-sfx').onclick = () => { setSfxEnabled(!sfxEnabled); playKeyTick(); };
+    document.getElementById('idea-search').oninput = renderIdeasModal;
+    document.getElementById('idea-filter-cat').onchange = renderIdeasModal;
+    document.getElementById('idea-filter-status').onchange = renderIdeasModal;
+    ['idea-title', 'idea-desc'].forEach((id) => {
+      document.getElementById(id).addEventListener('keydown', () => playKeyTick());
+    });
+    document.getElementById('ideas-form').onsubmit = (e) => {
+      e.preventDefault();
+      const title = document.getElementById('idea-title').value.trim();
+      if (!title) return;
+      ideas.unshift({
+        id: 'idea-' + Date.now(),
+        title,
+        desc: document.getElementById('idea-desc').value.trim(),
+        category: document.getElementById('idea-cat').value,
+        status: document.getElementById('idea-status').value,
+      });
+      saveIdeas();
+      e.target.reset();
+      playKeyTick();
+      renderIdeasModal();
+      showToast('Ideia salva na Central!');
+    };
 
     renderDock();
     fetchWeather();
