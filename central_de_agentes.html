@@ -6,11 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#0b0910" />
-  <title>Abstract Inc. — Build 17</title>
+  <title>Abstract Inc. — Build 21</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307050c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23ffffff' text-anchor='middle'%3E%CE%94%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2307050c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' fill='%23ffffff' text-anchor='middle'%3E%CE%94%3C/text%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://open.spotify.com/embed/iframe-api/v1" async></script>
   <style>
     * { box-sizing: border-box; }
     html, body {
@@ -75,9 +76,207 @@
       100% { opacity: 0; transform: scaleY(1); }
     }
     #scene-canvas.is-hover-monitor { cursor: pointer !important; }
+
+    /* Build 18 & 19 -> 21: Resizable Music Player & Dark Translucent Scrollbar */
+    #music-modal {
+      resize: both;
+      overflow: auto;
+      min-width: 300px;
+      max-width: min(94vw, 560px);
+      min-height: 240px;
+      max-height: 82dvh;
+      width: 340px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(113, 113, 122, 0.55) rgba(10, 8, 16, 0.45);
+    }
+    #music-modal.is-playlist-mode {
+      width: min(92vw, 390px);
+      min-height: 500px;
+    }
+    #spotify-embed-target,
+    #music-embed-box iframe {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      display: block;
+    }
+    #local-playlist-list {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(113, 113, 122, 0.55) rgba(10, 8, 16, 0.45);
+    }
+    #music-modal::-webkit-scrollbar,
+    #local-playlist-list::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    #music-modal::-webkit-scrollbar-track,
+    #local-playlist-list::-webkit-scrollbar-track {
+      background: rgba(10, 8, 16, 0.45);
+      border-radius: 99px;
+    }
+    #music-modal::-webkit-scrollbar-thumb,
+    #local-playlist-list::-webkit-scrollbar-thumb {
+      background: rgba(113, 113, 122, 0.55);
+      border-radius: 99px;
+      border: 1px solid rgba(10, 8, 16, 0.35);
+    }
+    #music-modal::-webkit-scrollbar-thumb:hover,
+    #local-playlist-list::-webkit-scrollbar-thumb:hover {
+      background: rgba(167, 139, 250, 0.65);
+    }
+    #music-modal::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* BUILD 21: Integrated Channel Rack (Build 3 Layout, NO MIDI) */
+    .rack-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(168, 85, 247, 0.45) rgba(18, 16, 26, 0.55);
+    }
+    .rack-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .rack-scroll::-webkit-scrollbar-track { background: rgba(18, 16, 26, 0.65); border-radius: 99px; }
+    .rack-scroll::-webkit-scrollbar-thumb {
+      background: rgba(139, 92, 246, 0.45);
+      border: 1px solid rgba(18, 16, 26, 0.5);
+      border-radius: 99px;
+    }
+    .rack-scroll::-webkit-scrollbar-thumb:hover { background: rgba(192, 132, 252, 0.75); }
+    .rack-scroll::-webkit-scrollbar-corner { background: transparent; }
+
+    .cr-window {
+      background: #12101a;
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .cr-topbar {
+      background: linear-gradient(180deg, #242033 0%, #1a1824 100%);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.22);
+      cursor: move;
+    }
+    .cr-footer {
+      background: #1a1824;
+      border-top: 1px solid rgba(139, 92, 246, 0.18);
+    }
+    .cr-knob {
+      width: 22px; height: 22px; border-radius: 999px;
+      background: radial-gradient(circle at 32% 28%, #524d66, #181622 74%);
+      border: 1px solid #0e0c14;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.16), 0 1px 3px rgba(0,0,0,0.65);
+      position: relative; cursor: ns-resize; flex-shrink: 0;
+      transition: box-shadow 0.12s ease;
+    }
+    .cr-knob:hover {
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.22), 0 0 8px rgba(168, 85, 247, 0.5);
+    }
+    .cr-knob::after {
+      content: ""; position: absolute; left: 50%; top: 2px;
+      width: 2px; height: 7px; border-radius: 2px;
+      background: #c084fc; transform-origin: center 9px;
+      transform: translateX(-50%) rotate(var(--deg, 0deg));
+    }
+    .cr-knob.knob-pan::after { background: #e4e4e7; }
+    .cr-led {
+      width: 14px; height: 14px; border-radius: 999px;
+      background: #12101a; border: 1px solid #3f3b52;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .cr-led::after {
+      content: ""; width: 7px; height: 7px; border-radius: 999px;
+      background: #3f3f46; transition: all 0.12s ease;
+    }
+    .cr-led.is-on::after {
+      background: #c084fc;
+      box-shadow: 0 0 6px #a855f7, 0 0 12px rgba(168,85,247,0.75);
+    }
+    .cr-mixer-box {
+      width: 32px; height: 28px; background: #14121d;
+      border: 1px solid #2b273a; box-shadow: inset 0 1px 2px rgba(0,0,0,0.7);
+      border-radius: 4px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: #a1a1aa; display: flex;
+      align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .cr-mixer-box:hover { border-color: #9b4dca; color: #f4f4f5; }
+    .cr-channel-btn {
+      width: 132px; height: 28px;
+      background: linear-gradient(180deg, #2d293b 0%, #211e2c 100%);
+      border: 1px solid #12101a; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+      border-radius: 4px; font-size: 11px; font-weight: 600; color: #e4e4e7;
+      display: flex; align-items: center; justify-content: space-between; gap: 4px;
+      padding: 0 7px; cursor: pointer; flex-shrink: 0;
+      transition: border-color 0.12s ease, filter 0.12s ease;
+    }
+    .cr-channel-btn:hover { filter: brightness(1.12); border-color: #7c3aed; }
+    .cr-channel-btn.has-sample { color: #f3e8ff; border-color: rgba(168, 85, 247, 0.5); }
+    .cr-select-bar {
+      width: 6px; height: 28px; border-radius: 2px;
+      background: #14121d; border: 1px solid #353046;
+      cursor: pointer; flex-shrink: 0; transition: all 0.12s ease;
+    }
+    .cr-row.is-selected .cr-select-bar {
+      background: rgba(168, 85, 247, 0.45);
+      border-color: #c084fc;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.75);
+    }
+    .cr-row.is-triggered .cr-channel-btn {
+      box-shadow: 0 0 12px rgba(192, 132, 252, 0.85), inset 0 0 6px rgba(192, 132, 252, 0.45);
+      border-color: #f3e8ff;
+    }
+    .cr-bar-pill {
+      height: 22px; border-radius: 4px;
+      border: 1px solid #353046; background: #1a1824;
+      color: #a1a1aa; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.03em; display: flex; align-items: center;
+      justify-content: center; gap: 6px; cursor: pointer; flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .cr-bar-pill.is-active {
+      background: linear-gradient(180deg, rgba(139,63,184,0.42) 0%, rgba(124,58,237,0.28) 100%);
+      border-color: #a855f7; color: #f3e8ff;
+    }
+    .cr-bar-pill.is-muted {
+      background: #14121d; border-color: #252232; color: #52525b;
+    }
+    .cr-bar-pill:hover { filter: brightness(1.18); }
+    .cr-step-pad {
+      width: 22px; height: 28px; border-radius: 4px;
+      border: 1px solid #12101a;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), 0 1px 2px rgba(0,0,0,0.45);
+      cursor: pointer; flex-shrink: 0; position: relative;
+      transition: transform 0.06s ease, filter 0.1s ease, opacity 0.14s ease;
+    }
+    .cr-step-pad:hover { filter: brightness(1.18); }
+    .cr-step-pad:active { transform: scale(0.94); }
+    .cr-step-pad.group-gray {
+      background: linear-gradient(180deg, #42434e 0%, #3a3b42 100%);
+    }
+    .cr-step-pad.group-purple {
+      background: linear-gradient(180deg, #9b4dca 0%, #8b3fb8 100%);
+    }
+    .cr-step-pad.is-bar-muted { opacity: 0.28; }
+    .cr-step-pad.is-active.group-gray {
+      opacity: 1;
+      background: linear-gradient(180deg, #f4f4f5 0%, #a1a1aa 100%);
+      border-color: #c084fc;
+      box-shadow: 0 0 8px rgba(192, 132, 252, 0.72), inset 0 1px 1px #ffffff;
+    }
+    .cr-step-pad.is-active.group-purple {
+      opacity: 1;
+      background: linear-gradient(180deg, #f3e8ff 0%, #a855f7 100%);
+      border-color: #ffffff;
+      box-shadow: 0 0 10px rgba(168, 85, 247, 0.92), inset 0 1px 1px #ffffff;
+    }
+    .cr-step-pad.is-playhead {
+      outline: 2px solid #c084fc; outline-offset: 1px; z-index: 2; filter: brightness(1.28);
+    }
+    .cr-step-gap { margin-right: 6px; }
+    .cr-bar-gap { margin-right: 12px; }
   </style>
 </head>
 <body class="text-violet-50">
+  <!-- Hidden file input reused for loading local audio samples into any Channel Rack track -->
+  <input id="cr-sample-file-input" type="file" accept=".wav,.mp3,.ogg,.m4a,audio/*" class="hidden" />
+
   <!-- Animated Boot Splash Screen (unlocks browser audio for FL-style startup chime) -->
   <div id="boot-splash">
     <div class="text-center space-y-1">
@@ -87,7 +286,7 @@
     <button id="btn-enter-studio" class="mt-2 px-7 py-3 rounded-2xl bg-violet-700 hover:bg-violet-600 active:scale-95 text-white text-xs sm:text-sm font-bold tracking-wider uppercase border border-violet-400/50 shadow-[0_0_28px_rgba(124,58,237,0.45)] transition">
       Entrar no Estúdio
     </button>
-    <div class="text-[10px] text-stone-500 font-mono">Build 17 • Clique para iniciar áudio e cenário</div>
+    <div class="text-[10px] text-stone-500 font-mono">Build 21 • Clique para iniciar áudio e cenário</div>
   </div>
   <div id="monitor-flash"></div>
 
@@ -171,7 +370,8 @@
         <button id="btn-debug-col" class="px-1.5 py-1 rounded-lg text-[10px] font-mono font-bold hover:bg-white/10 transition text-stone-300 shrink-0" title="Mostrar colisores (F2)">F2</button>
         <button id="btn-toggle-day" class="p-1.5 rounded-lg hover:bg-white/10 transition shrink-0" title="Dia / Noite"><i data-lucide="moon" class="w-3.5 h-3.5"></i></button>
         <button id="btn-toggle-bubbles" class="p-1.5 rounded-lg bg-violet-800/35 text-violet-200 hover:bg-violet-700/45 transition shrink-0" title="Balões"><i data-lucide="message-circle" class="w-3.5 h-3.5"></i></button>
-        <button id="btn-music-toggle" class="p-1.5 rounded-lg hover:bg-white/10 transition text-violet-300 shrink-0" title="Som / Spotify / YouTube"><i data-lucide="music" class="w-3.5 h-3.5"></i></button>
+        <button id="btn-music-toggle" class="p-1.5 rounded-lg hover:bg-white/10 transition text-violet-300 shrink-0" title="Som / Spotify / YouTube / Pasta Local"><i data-lucide="music" class="w-3.5 h-3.5"></i></button>
+        <button id="btn-rack-toggle" class="p-1.5 rounded-lg hover:bg-violet-700/40 transition text-purple-300 shrink-0" title="Channel Rack (FL Studio)"><i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i></button>
         <button id="btn-export-json" class="p-1.5 rounded-lg hover:bg-white/10 transition shrink-0" title="Exportar JSON"><i data-lucide="download" class="w-3.5 h-3.5"></i></button>
         <label class="p-1.5 rounded-lg hover:bg-white/10 transition cursor-pointer shrink-0" title="Importar JSON">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i>
@@ -183,36 +383,120 @@
     </div>
   </header>
 
-  <!-- Music Mini Player Modal (Spotify / YouTube) -->
-  <div id="music-modal" class="fixed top-16 left-3 z-30 w-80 max-w-[calc(100vw-24px)] glass-bar rounded-2xl p-3 shadow-2xl hidden space-y-2.5">
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-1.5 text-xs font-bold text-purple-200">
-        <i data-lucide="disc-3" class="w-4 h-4 text-purple-400"></i>
-        <span>Estúdio de Som • Player</span>
+  <!-- Music Mini Player Modal (Spotify / YouTube / Local Folder — Build 21) -->
+  <div id="music-modal" class="fixed top-16 left-3 z-30 glass-bar rounded-2xl p-3 shadow-2xl hidden flex flex-col gap-2.5">
+    <div class="flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 text-xs font-bold text-purple-200 min-w-0">
+        <i data-lucide="disc-3" class="w-4 h-4 text-purple-400 shrink-0"></i>
+        <span class="truncate">Estúdio de Som • Player</span>
       </div>
-      <button id="btn-close-music" class="p-1 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="btn-reset-music-size" class="px-1.5 py-0.5 rounded-lg bg-white/5 hover:bg-white/15 text-[9px] font-mono text-stone-300" title="Restaurar tamanho padrão">↺</button>
+        <button id="btn-close-music" class="p-1 rounded-lg hover:bg-white/10"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+      </div>
     </div>
-    <div class="flex gap-1.5">
-      <input id="input-music-url" type="text" placeholder="Cole link do Spotify ou YouTube..." class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/15 px-2.5 py-1.5 text-[11px] text-violet-50 placeholder-stone-400 focus:outline-none focus:border-purple-400" />
-      <button id="btn-load-music" class="px-2.5 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] font-bold transition">Carregar</button>
+    <div class="flex gap-1.5 shrink-0">
+      <input id="input-music-url" type="text" placeholder="Cole link do Spotify (track/playlist/álbum) ou YouTube..." class="flex-1 min-w-0 rounded-xl bg-black/40 border border-white/15 px-2.5 py-1.5 text-[11px] text-violet-50 placeholder-stone-400 focus:outline-none focus:border-purple-400" />
+      <button id="btn-load-music" class="px-2.5 py-1.5 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-[11px] font-bold transition shrink-0">Carregar</button>
     </div>
-    <div class="flex items-center gap-1.5">
-      <label class="flex-1 text-center py-1.5 px-2 rounded-xl bg-violet-900/40 hover:bg-violet-800/60 border border-violet-500/35 text-[10px] font-bold text-violet-100 cursor-pointer transition">
-        🎵 Carregar MP3 / WAV local
+    <div class="flex items-center gap-1.5 shrink-0">
+      <label class="flex-1 text-center py-1.5 px-2 rounded-xl bg-violet-900/45 hover:bg-violet-800/65 border border-violet-500/35 text-[10px] font-bold text-violet-100 cursor-pointer transition flex items-center justify-center gap-1" title="Ler pasta de sons/beats do computador sem copiar arquivos">
+        <i data-lucide="folder-open" class="w-3.5 h-3.5 text-violet-300"></i>
+        <span>Abrir Pasta</span>
+        <input id="input-local-folder" type="file" webkitdirectory multiple accept="audio/*" class="hidden" />
+      </label>
+      <label class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/10 text-[10px] font-bold text-violet-100 cursor-pointer transition shrink-0 flex items-center gap-1" title="Carregar um arquivo MP3/WAV avulso">
+        <i data-lucide="file-audio" class="w-3.5 h-3.5 text-purple-300"></i>
+        <span>Arquivo</span>
         <input id="input-local-audio" type="file" accept="audio/*" class="hidden" />
       </label>
-      <button id="btn-open-popup-music" class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-stone-200 transition hidden">Abrir fora</button>
+      <button id="btn-open-popup-music" class="py-1.5 px-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-[10px] font-bold text-stone-200 transition hidden shrink-0">Abrir fora</button>
     </div>
-    <div id="music-embed-box" class="rounded-xl overflow-hidden bg-black/30 min-h-[84px] flex flex-col items-center justify-center gap-1.5 text-[11px] text-stone-400 px-3 py-2 text-center">
-      Cole um link do Spotify/YouTube acima ou carregue um beat MP3/WAV direto do PC.
+    <div id="music-autoplay-status" class="hidden text-[10px] text-violet-300/90 bg-violet-900/25 border border-violet-500/25 rounded-lg px-2 py-1 text-center shrink-0"></div>
+    <div id="music-embed-box" class="flex-1 rounded-xl overflow-hidden bg-black/30 min-h-[152px] flex flex-col items-center justify-center gap-1.5 text-[11px] text-stone-400 px-2 py-2 text-center">
+      Cole um link do Spotify (música, playlist, álbum, artista ou episódio), clique em <strong>Abrir Pasta</strong> para tocar seus beats com aleatório real, ou carregue um arquivo avulso.
     </div>
-    <div class="flex items-center justify-between gap-2 text-[10px] text-violet-100/80 pt-0.5">
+    <div class="flex items-center justify-between gap-2 text-[10px] text-violet-100/80 pt-0.5 shrink-0">
       <button id="btn-toggle-pulse" class="px-2 py-1 rounded-lg bg-purple-500/25 border border-purple-400/40 text-purple-200 font-bold transition">Pulsar Caixas: OFF</button>
       <label class="flex items-center gap-1.5 font-mono">
         <span>BPM</span>
         <input id="input-bpm" type="range" min="60" max="180" value="92" class="w-20 accent-purple-400" />
         <span id="bpm-val">92</span>
       </label>
+    </div>
+    <div class="text-[9px] text-stone-500 text-right select-none shrink-0">↘ Arraste o canto inferior direito para expandir</div>
+  </div>
+
+  <!-- BUILD 21: Integrated Channel Rack Modal (Build 3 Layout, NO MIDI) -->
+  <div id="channel-rack-modal" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 hidden w-[min(96vw,1380px)] max-h-[82dvh] cr-window rounded-xl overflow-hidden flex flex-col pointer-events-auto">
+    <!-- Draggable Top Bar -->
+    <div id="cr-drag-handle" class="cr-topbar px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="cr-btn-play" class="h-8 px-3 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-[0_0_14px_rgba(124,58,237,0.5)] transition" title="Play / Stop (Barra de espaço)">
+          <i id="cr-play-icon" data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+          <span id="cr-play-label">Play</span>
+        </button>
+
+        <label class="h-8 px-2.5 rounded-lg bg-[#12101a] border border-violet-500/30 flex items-center gap-1.5 font-mono text-[11px]" title="Andamento (60–200 BPM)">
+          <span class="text-zinc-400">BPM</span>
+          <input id="cr-input-bpm" type="number" min="60" max="200" value="120" class="w-12 bg-transparent text-violet-300 font-bold text-right focus:outline-none" />
+        </label>
+
+        <label class="h-8 px-2.5 rounded-lg bg-[#12101a] border border-violet-500/30 flex items-center gap-2 font-mono text-[11px]" title="Swing real nas semicolcheias (0%–75%)">
+          <span class="text-zinc-400 text-[10px]">SWING</span>
+          <input id="cr-input-swing" type="range" min="0" max="75" value="0" class="w-16 sm:w-20 accent-violet-500 cursor-pointer" />
+          <span id="cr-swing-val" class="text-violet-300 font-bold w-8 text-right">0%</span>
+        </label>
+
+        <select id="cr-filter-select" class="h-8 px-2 rounded-lg bg-[#12101a] border border-violet-500/30 text-[11px] font-bold text-violet-100 focus:outline-none focus:border-violet-400" title="Filtrar canais">
+          <option value="all">All</option>
+          <option value="active">Ativos</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="hidden lg:inline text-[11px] font-bold text-violet-200/85 tracking-wide px-1">Channel Rack • Abstract</span>
+        <div class="flex items-center bg-[#12101a] border border-violet-500/30 rounded-lg p-0.5 text-[11px] font-mono">
+          <button data-cr-steps="16" class="cr-step-mode-btn px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition">16</button>
+          <button data-cr-steps="32" class="cr-step-mode-btn px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition">32</button>
+          <button data-cr-steps="48" class="cr-step-mode-btn px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition">48</button>
+          <button data-cr-steps="64" class="cr-step-mode-btn px-2 py-1 rounded bg-violet-600 text-white font-bold transition">64</button>
+        </div>
+
+        <button id="cr-btn-clear" class="h-8 px-2.5 rounded-lg bg-[#12101a] hover:bg-red-950/55 border border-violet-500/30 hover:border-red-500/50 text-zinc-300 hover:text-red-200 text-xs font-semibold flex items-center gap-1 transition" title="Limpar todos os steps">
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Limpar</span>
+        </button>
+
+        <button id="btn-close-rack" class="h-8 w-8 rounded-lg bg-[#12101a] hover:bg-white/10 border border-violet-500/30 flex items-center justify-center text-stone-300 hover:text-white transition" title="Fechar Channel Rack (Esc)">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Scrollable Sequencer Body -->
+    <div class="rack-scroll overflow-x-auto overflow-y-auto flex-1 px-3 py-3 bg-[#12101a]">
+      <div class="min-w-max flex flex-col gap-2">
+        <div class="flex items-center gap-2.5 pb-0.5">
+          <div class="w-[298px] shrink-0 flex items-center justify-between px-1 text-[10px] font-mono text-zinc-500">
+            <span>LED • PAN • VOL • MIX • SAMPLE</span>
+            <span id="cr-playhead-readout" class="text-violet-300/90">STEP --</span>
+          </div>
+          <div id="cr-bars-header-row" class="flex items-center"></div>
+        </div>
+        <div id="cr-channels-container" class="flex flex-col gap-1.5"></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="cr-footer py-2 px-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="text-[11px] font-mono text-zinc-400">
+        <span id="cr-channel-count">8 canais</span> • Clique no nome do canal para carregar <span class="text-violet-300">.wav / .mp3 / .ogg / .m4a</span>
+      </div>
+      <button id="cr-btn-add-channel" class="h-7 px-3 rounded-lg bg-[#242033] hover:bg-violet-600/40 border border-violet-500/40 text-violet-200 text-xs font-bold flex items-center gap-1 transition">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Adicionar Canal</span>
+      </button>
     </div>
   </div>
 
@@ -246,7 +530,7 @@
     <div id="panel-body" class="p-4 overflow-y-auto custom-scroll flex-1 text-xs space-y-3 select-text"></div>
   </aside>
 
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 px-4 py-2 rounded-full bg-violet-700 text-violet-50 border border-violet-400/40 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-violet-700 text-violet-50 border border-violet-400/40 font-bold text-xs shadow-xl opacity-0 pointer-events-none transition-opacity duration-200"></div>
 
   <!-- F2 Live Collision Editor Toolbar (shown only when F2 Debug is ON) -->
   <div id="col-editor-bar" class="fixed top-16 left-1/2 -translate-x-1/2 z-30 glass-bar rounded-2xl px-2.5 py-1.5 shadow-2xl hidden flex flex-wrap items-center justify-center gap-1.5 max-w-[96vw] text-[10px]">
@@ -406,7 +690,6 @@
       if (activeAudio) { try { activeAudio.pause(); } catch {} activeAudio = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
-      // Real Gemini Neural Voice (natural, human-like!) if enabled and API key is saved
       if (cfg.ttsEngine === 'gemini' && cfg.geminiApiKey) {
         try {
           const voiceName = (agentId && cfg.agentGeminiVoices && cfg.agentGeminiVoices[agentId]) || cfg.geminiVoice || 'Kore';
@@ -635,7 +918,6 @@
       },
     };
 
-    // Real room/object waypoints so agents sit at chairs, work at PCs, grab coffee, lounge on deck & visit each other
     const AGENT_SPOTS = {
       lippe: [
         { x: 0.368, y: 0.565, action: 'Na porta do estúdio' },
@@ -713,7 +995,6 @@
     mapImg.onerror = () => { mapFailed = true; };
     mapImg.src = 'assets/map-terreo.jpg';
 
-    // Refined exterior border rects
     const SOLID_RECTS = [
       { label: 'Muro Norte', x: 0, y: 0, w: 1, h: 0.08 },
       { label: 'Muro Oeste', x: 0, y: 0, w: 0.015, h: 1 },
@@ -721,900 +1002,51 @@
       { label: 'Muro Sul', x: 0, y: 0.935, w: 1, h: 0.065 },
     ];
 
-    // Isometric polygon colliders (exact contours: pool, 3 separate cars, angled walls, pavilion)
     const DEFAULT_SOLID_POLYS = [
-      {
-            "label": "Carro Cinza",
-            "pts": [
-                  [
-                        0.082,
-                        0.73
-                  ],
-                  [
-                        0.158,
-                        0.612
-                  ],
-                  [
-                        0.208,
-                        0.648
-                  ],
-                  [
-                        0.13,
-                        0.768
-                  ]
-            ]
-      },
-      {
-            "label": "Piscina Sup",
-            "pts": [
-                  [
-                        0.44,
-                        0.558
-                  ],
-                  [
-                        0.528,
-                        0.635
-                  ],
-                  [
-                        0.47,
-                        0.7
-                  ],
-                  [
-                        0.388,
-                        0.622
-                  ]
-            ]
-      },
-      {
-            "label": "Piscina Inf",
-            "pts": [
-                  [
-                        0.428,
-                        0.79
-                  ],
-                  [
-                        0.556,
-                        0.674
-                  ],
-                  [
-                        0.63,
-                        0.742
-                  ],
-                  [
-                        0.506,
-                        0.87
-                  ]
-            ]
-      },
-      {
-            "label": "Guarda-Corpo Esq",
-            "pts": [
-                  [
-                        0.38,
-                        0.446
-                  ],
-                  [
-                        0.506,
-                        0.348
-                  ],
-                  [
-                        0.522,
-                        0.368
-                  ],
-                  [
-                        0.396,
-                        0.468
-                  ]
-            ]
-      },
-      {
-            "label": "Mesa Malu",
-            "pts": [
-                  [
-                        0.264,
-                        0.285
-                  ],
-                  [
-                        0.32,
-                        0.236
-                  ],
-                  [
-                        0.34,
-                        0.254
-                  ],
-                  [
-                        0.285,
-                        0.304
-                  ]
-            ]
-      },
-      {
-            "label": "Divisor Estúdio/Malu",
-            "pts": [
-                  [
-                        0.185,
-                        0.332
-                  ],
-                  [
-                        0.235,
-                        0.288
-                  ],
-                  [
-                        0.246,
-                        0.3
-                  ],
-                  [
-                        0.196,
-                        0.344
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 16",
-            "pts": [
-                  [
-                        0.369,
-                        0.493
-                  ],
-                  [
-                        0.371,
-                        0.562
-                  ],
-                  [
-                        0.502,
-                        0.448
-                  ],
-                  [
-                        0.5,
-                        0.411
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 16b",
-            "pts": [
-                  [
-                        0.502,
-                        0.388
-                  ],
-                  [
-                        0.646,
-                        0.525
-                  ],
-                  [
-                        0.647,
-                        0.497
-                  ],
-                  [
-                        0.501,
-                        0.361
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 17",
-            "pts": [
-                  [
-                        0.649,
-                        0.525
-                  ],
-                  [
-                        0.648,
-                        0.494
-                  ],
-                  [
-                        0.695,
-                        0.452
-                  ],
-                  [
-                        0.696,
-                        0.485
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 20",
-            "pts": [
-                  [
-                        0.608,
-                        0.399
-                  ],
-                  [
-                        0.627,
-                        0.416
-                  ],
-                  [
-                        0.629,
-                        0.292
-                  ],
-                  [
-                        0.613,
-                        0.277
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 21",
-            "pts": [
-                  [
-                        0.565,
-                        0.325
-                  ],
-                  [
-                        0.607,
-                        0.363
-                  ],
-                  [
-                        0.606,
-                        0.398
-                  ],
-                  [
-                        0.564,
-                        0.358
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 22",
-            "pts": [
-                  [
-                        0.5,
-                        0.179
-                  ],
-                  [
-                        0.498,
-                        0.301
-                  ],
-                  [
-                        0.508,
-                        0.309
-                  ],
-                  [
-                        0.511,
-                        0.191
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 23",
-            "pts": [
-                  [
-                        0.541,
-                        0.303
-                  ],
-                  [
-                        0.5,
-                        0.269
-                  ],
-                  [
-                        0.499,
-                        0.298
-                  ],
-                  [
-                        0.541,
-                        0.339
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 24",
-            "pts": [
-                  [
-                        0.644,
-                        0.578
-                  ],
-                  [
-                        0.503,
-                        0.447
-                  ],
-                  [
-                        0.504,
-                        0.411
-                  ],
-                  [
-                        0.646,
-                        0.542
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 24b",
-            "pts": [
-                  [
-                        0.316,
-                        0.613
-                  ],
-                  [
-                        0.313,
-                        0.522
-                  ],
-                  [
-                        0.287,
-                        0.542
-                  ],
-                  [
-                        0.289,
-                        0.635
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 25",
-            "pts": [
-                  [
-                        0.123,
-                        0.482
-                  ],
-                  [
-                        0.122,
-                        0.455
-                  ],
-                  [
-                        0.285,
-                        0.606
-                  ],
-                  [
-                        0.282,
-                        0.642
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 26",
-            "pts": [
-                  [
-                        0.214,
-                        0.529
-                  ],
-                  [
-                        0.293,
-                        0.457
-                  ],
-                  [
-                        0.297,
-                        0.496
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 27",
-            "pts": [
-                  [
-                        0.235,
-                        0.322
-                  ],
-                  [
-                        0.331,
-                        0.418
-                  ],
-                  [
-                        0.332,
-                        0.403
-                  ],
-                  [
-                        0.238,
-                        0.315
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 28",
-            "pts": [
-                  [
-                        0.279,
-                        0.373
-                  ],
-                  [
-                        0.27,
-                        0.385
-                  ],
-                  [
-                        0.308,
-                        0.42
-                  ],
-                  [
-                        0.32,
-                        0.41
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 29",
-            "pts": [
-                  [
-                        0.321,
-                        0.434
-                  ],
-                  [
-                        0.322,
-                        0.47
-                  ],
-                  [
-                        0.369,
-                        0.426
-                  ],
-                  [
-                        0.366,
-                        0.392
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 29b",
-            "pts": [
-                  [
-                        0.393,
-                        0.404
-                  ],
-                  [
-                        0.391,
-                        0.368
-                  ],
-                  [
-                        0.434,
-                        0.333
-                  ],
-                  [
-                        0.435,
-                        0.365
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 30",
-            "pts": [
-                  [
-                        0.425,
-                        0.243
-                  ],
-                  [
-                        0.324,
-                        0.154
-                  ],
-                  [
-                        0.326,
-                        0.266
-                  ],
-                  [
-                        0.41,
-                        0.35
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 31",
-            "pts": [
-                  [
-                        0.322,
-                        0.399
-                  ],
-                  [
-                        0.337,
-                        0.415
-                  ],
-                  [
-                        0.322,
-                        0.43
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 31b",
-            "pts": [
-                  [
-                        0.691,
-                        0.285
-                  ],
-                  [
-                        0.691,
-                        0.261
-                  ],
-                  [
-                        0.597,
-                        0.346
-                  ],
-                  [
-                        0.607,
-                        0.363
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 30b",
-            "pts": [
-                  [
-                        0.661,
-                        0.449
-                  ],
-                  [
-                        0.664,
-                        0.353
-                  ],
-                  [
-                        0.692,
-                        0.381
-                  ],
-                  [
-                        0.686,
-                        0.468
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 31c",
-            "pts": [
-                  [
-                        0.692,
-                        0.285
-                  ],
-                  [
-                        0.692,
-                        0.161
-                  ],
-                  [
-                        0.738,
-                        0.205
-                  ],
-                  [
-                        0.734,
-                        0.323
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 32",
-            "pts": [
-                  [
-                        0.763,
-                        0.224
-                  ],
-                  [
-                        0.866,
-                        0.32
-                  ],
-                  [
-                        0.849,
-                        0.454
-                  ],
-                  [
-                        0.759,
-                        0.324
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 33",
-            "pts": [
-                  [
-                        0.696,
-                        0.492
-                  ],
-                  [
-                        0.698,
-                        0.465
-                  ],
-                  [
-                        0.777,
-                        0.542
-                  ],
-                  [
-                        0.777,
-                        0.572
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 34",
-            "pts": [
-                  [
-                        0.781,
-                        0.569
-                  ],
-                  [
-                        0.781,
-                        0.536
-                  ],
-                  [
-                        0.876,
-                        0.452
-                  ],
-                  [
-                        0.878,
-                        0.483
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 35",
-            "pts": [
-                  [
-                        0.779,
-                        0.57
-                  ],
-                  [
-                        0.777,
-                        0.539
-                  ],
-                  [
-                        0.788,
-                        0.532
-                  ],
-                  [
-                        0.79,
-                        0.567
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 33b",
-            "pts": [
-                  [
-                        0.877,
-                        0.514
-                  ],
-                  [
-                        0.968,
-                        0.595
-                  ],
-                  [
-                        0.968,
-                        0.73
-                  ],
-                  [
-                        0.875,
-                        0.647
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 34b",
-            "pts": [
-                  [
-                        0.875,
-                        0.504
-                  ],
-                  [
-                        0.785,
-                        0.586
-                  ],
-                  [
-                        0.786,
-                        0.721
-                  ],
-                  [
-                        0.874,
-                        0.639
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 35b",
-            "pts": [
-                  [
-                        0.805,
-                        0.75
-                  ],
-                  [
-                        0.808,
-                        0.618
-                  ],
-                  [
-                        0.78,
-                        0.589
-                  ],
-                  [
-                        0.779,
-                        0.733
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 37",
-            "pts": [
-                  [
-                        0.913,
-                        0.909
-                  ],
-                  [
-                        0.887,
-                        0.715
-                  ],
-                  [
-                        0.972,
-                        0.636
-                  ],
-                  [
-                        0.982,
-                        0.811
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 37b",
-            "pts": [
-                  [
-                        0.845,
-                        0.824
-                  ],
-                  [
-                        0.852,
-                        0.775
-                  ],
-                  [
-                        0.879,
-                        0.793
-                  ],
-                  [
-                        0.876,
-                        0.836
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 38",
-            "pts": [
-                  [
-                        0.879,
-                        0.799
-                  ],
-                  [
-                        0.899,
-                        0.802
-                  ],
-                  [
-                        0.907,
-                        0.845
-                  ],
-                  [
-                        0.879,
-                        0.839
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 39",
-            "pts": [
-                  [
-                        0.175,
-                        0.38
-                  ],
-                  [
-                        0.193,
-                        0.404
-                  ],
-                  [
-                        0.232,
-                        0.367
-                  ],
-                  [
-                        0.213,
-                        0.337
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 39b",
-            "pts": [
-                  [
-                        0.237,
-                        0.709
-                  ],
-                  [
-                        0.266,
-                        0.732
-                  ],
-                  [
-                        0.182,
-                        0.822
-                  ],
-                  [
-                        0.152,
-                        0.797
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 39c",
-            "pts": [
-                  [
-                        0.109,
-                        0.574
-                  ],
-                  [
-                        0.139,
-                        0.596
-                  ],
-                  [
-                        0.043,
-                        0.707
-                  ],
-                  [
-                        0.02,
-                        0.634
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 40",
-            "pts": [
-                  [
-                        0.529,
-                        0.641
-                  ],
-                  [
-                        0.555,
-                        0.67
-                  ],
-                  [
-                        0.49,
-                        0.73
-                  ],
-                  [
-                        0.468,
-                        0.71
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 41",
-            "pts": [
-                  [
-                        0.555,
-                        0.678
-                  ],
-                  [
-                        0.55,
-                        0.637
-                  ],
-                  [
-                        0.597,
-                        0.595
-                  ],
-                  [
-                        0.599,
-                        0.639
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 42",
-            "pts": [
-                  [
-                        0.6,
-                        0.624
-                  ],
-                  [
-                        0.624,
-                        0.687
-                  ],
-                  [
-                        0.598,
-                        0.678
-                  ]
-            ]
-      },
-      {
-            "label": "Parede 43",
-            "pts": [
-                  [
-                        0.562,
-                        0.677
-                  ],
-                  [
-                        0.599,
-                        0.641
-                  ],
-                  [
-                        0.599,
-                        0.692
-                  ],
-                  [
-                        0.577,
-                        0.701
-                  ]
-            ]
-      }
-];
+      { "label": "Carro Cinza", "pts": [[0.082, 0.73], [0.158, 0.612], [0.208, 0.648], [0.13, 0.768]] },
+      { "label": "Piscina Sup", "pts": [[0.44, 0.558], [0.528, 0.635], [0.47, 0.7], [0.388, 0.622]] },
+      { "label": "Piscina Inf", "pts": [[0.428, 0.79], [0.556, 0.674], [0.63, 0.742], [0.506, 0.87]] },
+      { "label": "Guarda-Corpo Esq", "pts": [[0.38, 0.446], [0.506, 0.348], [0.522, 0.368], [0.396, 0.468]] },
+      { "label": "Mesa Malu", "pts": [[0.264, 0.285], [0.32, 0.236], [0.34, 0.254], [0.285, 0.304]] },
+      { "label": "Divisor Estúdio/Malu", "pts": [[0.185, 0.332], [0.235, 0.288], [0.246, 0.3], [0.196, 0.344]] },
+      { "label": "Parede 16", "pts": [[0.369, 0.493], [0.371, 0.562], [0.502, 0.448], [0.5, 0.411]] },
+      { "label": "Parede 16b", "pts": [[0.502, 0.388], [0.646, 0.525], [0.647, 0.497], [0.501, 0.361]] },
+      { "label": "Parede 17", "pts": [[0.649, 0.525], [0.648, 0.494], [0.695, 0.452], [0.696, 0.485]] },
+      { "label": "Parede 20", "pts": [[0.608, 0.399], [0.627, 0.416], [0.629, 0.292], [0.613, 0.277]] },
+      { "label": "Parede 21", "pts": [[0.565, 0.325], [0.607, 0.363], [0.606, 0.398], [0.564, 0.358]] },
+      { "label": "Parede 22", "pts": [[0.5, 0.179], [0.498, 0.301], [0.508, 0.309], [0.511, 0.191]] },
+      { "label": "Parede 23", "pts": [[0.541, 0.303], [0.5, 0.269], [0.499, 0.298], [0.541, 0.339]] },
+      { "label": "Parede 24", "pts": [[0.644, 0.578], [0.503, 0.447], [0.504, 0.411], [0.646, 0.542]] },
+      { "label": "Parede 24b", "pts": [[0.316, 0.613], [0.313, 0.522], [0.287, 0.542], [0.289, 0.635]] },
+      { "label": "Parede 25", "pts": [[0.123, 0.482], [0.122, 0.455], [0.285, 0.606], [0.282, 0.642]] },
+      { "label": "Parede 26", "pts": [[0.214, 0.529], [0.293, 0.457], [0.297, 0.496]] },
+      { "label": "Parede 27", "pts": [[0.235, 0.322], [0.331, 0.418], [0.332, 0.403], [0.238, 0.315]] },
+      { "label": "Parede 28", "pts": [[0.279, 0.373], [0.27, 0.385], [0.308, 0.42], [0.32, 0.41]] },
+      { "label": "Parede 29", "pts": [[0.321, 0.434], [0.322, 0.47], [0.369, 0.426], [0.366, 0.392]] },
+      { "label": "Parede 29b", "pts": [[0.393, 0.404], [0.391, 0.368], [0.434, 0.333], [0.435, 0.365]] },
+      { "label": "Parede 30", "pts": [[0.425, 0.243], [0.324, 0.154], [0.326, 0.266], [0.41, 0.35]] },
+      { "label": "Parede 31", "pts": [[0.322, 0.399], [0.337, 0.415], [0.322, 0.43]] },
+      { "label": "Parede 31b", "pts": [[0.691, 0.285], [0.691, 0.261], [0.597, 0.346], [0.607, 0.363]] },
+      { "label": "Parede 30b", "pts": [[0.661, 0.449], [0.664, 0.353], [0.692, 0.381], [0.686, 0.468]] },
+      { "label": "Parede 31c", "pts": [[0.692, 0.285], [0.692, 0.161], [0.738, 0.205], [0.734, 0.323]] },
+      { "label": "Parede 32", "pts": [[0.763, 0.224], [0.866, 0.32], [0.849, 0.454], [0.759, 0.324]] },
+      { "label": "Parede 33", "pts": [[0.696, 0.492], [0.698, 0.465], [0.777, 0.542], [0.777, 0.572]] },
+      { "label": "Parede 34", "pts": [[0.781, 0.569], [0.781, 0.536], [0.876, 0.452], [0.878, 0.483]] },
+      { "label": "Parede 35", "pts": [[0.779, 0.57], [0.777, 0.539], [0.788, 0.532], [0.79, 0.567]] },
+      { "label": "Parede 33b", "pts": [[0.877, 0.514], [0.968, 0.595], [0.968, 0.73], [0.875, 0.647]] },
+      { "label": "Parede 34b", "pts": [[0.875, 0.504], [0.785, 0.586], [0.786, 0.721], [0.874, 0.639]] },
+      { "label": "Parede 35b", "pts": [[0.805, 0.75], [0.808, 0.618], [0.78, 0.589], [0.779, 0.733]] },
+      { "label": "Parede 37", "pts": [[0.913, 0.909], [0.887, 0.715], [0.972, 0.636], [0.982, 0.811]] },
+      { "label": "Parede 37b", "pts": [[0.845, 0.824], [0.852, 0.775], [0.879, 0.793], [0.876, 0.836]] },
+      { "label": "Parede 38", "pts": [[0.879, 0.799], [0.899, 0.802], [0.907, 0.845], [0.879, 0.839]] },
+      { "label": "Parede 39", "pts": [[0.175, 0.38], [0.193, 0.404], [0.232, 0.367], [0.213, 0.337]] },
+      { "label": "Parede 39b", "pts": [[0.237, 0.709], [0.266, 0.732], [0.182, 0.822], [0.152, 0.797]] },
+      { "label": "Parede 39c", "pts": [[0.109, 0.574], [0.139, 0.596], [0.043, 0.707], [0.02, 0.634]] },
+      { "label": "Parede 40", "pts": [[0.529, 0.641], [0.555, 0.67], [0.49, 0.73], [0.468, 0.71]] },
+      { "label": "Parede 41", "pts": [[0.555, 0.678], [0.55, 0.637], [0.597, 0.595], [0.599, 0.639]] },
+      { "label": "Parede 42", "pts": [[0.6, 0.624], [0.624, 0.687], [0.598, 0.678]] },
+      { "label": "Parede 43", "pts": [[0.562, 0.677], [0.599, 0.641], [0.599, 0.692], [0.577, 0.701]] },
+    ];
     const COLLIDERS_KEY = 'abstract_inc_colliders_v2';
     let SOLID_POLYS = (() => {
       try {
@@ -1630,7 +1062,7 @@
       try { localStorage.setItem(COLLIDERS_KEY, JSON.stringify(SOLID_POLYS)); } catch {}
     }
 
-    let ceMode = 'draw'; // 'draw' | 'delete'
+    let ceMode = 'draw';
     let ceDraftPts = [];
 
     function pointInPoly(nx, ny, pts) {
@@ -1780,7 +1212,7 @@
         lip.moving = false;
       }
 
-      // Autonomous living AI for ALL agents (Lippe joins automatically after 12s idle & not in pause cycle)
+      // Autonomous living AI for ALL agents
       agents.forEach((a) => {
         const rt = runtime[a.id];
         if (rt.socialCooldown > 0) rt.socialCooldown -= dt;
@@ -1848,7 +1280,7 @@
         }
       }
 
-      // Autonomous Sucy roaming + smooth approach to Lippe (no teleport!)
+      // Autonomous Sucy roaming + smooth approach to Lippe
       sucy.timer -= dt;
       if (sucy.cooldown > 0) sucy.cooldown -= dt;
       if (sucy.heartTimer > 0) sucy.heartTimer -= dt;
@@ -1965,11 +1397,9 @@
       const beat = musicPulse && a.id === 'andre' ? Math.abs(Math.sin((now * 0.001) * (musicBpm / 60) * Math.PI)) * 3.5 : 0;
       const bob = rt.moving ? Math.sin(rt.walkT * 14) * 3 : Math.sin(now * 0.003 + a.name.length) * 1.3 - beat;
 
-      // Ground contact shadow
       ctx.fillStyle = isSelected ? 'rgba(124,58,237,0.55)' : 'rgba(0,0,0,0.38)';
       ctx.beginPath(); ctx.ellipse(px, py + 2, isSelected ? 22 : 16, isSelected ? 8 : 6, 0, 0, Math.PI * 2); ctx.fill();
 
-      // Choose sprite frame (with safe fallbacks so missing frame never flashes a circle)
       const pickReady = (...paths) => {
         for (const p of paths) {
           const im = p ? sprites[p] : null;
@@ -2019,7 +1449,6 @@
         ctx.drawImage(img, -drawW * 0.5, -drawH + 11, drawW, drawH);
         ctx.restore();
       } else {
-        // Clean stylized token badge while PNG sprite is not yet added
         ctx.fillStyle = '#0f172a';
         ctx.beginPath(); ctx.arc(px, py - 24 + bob, 16, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = a.color;
@@ -2030,7 +1459,6 @@
         ctx.textBaseline = 'alphabetic';
       }
 
-      // Name pill
       ctx.font = 'bold 10px Inter, system-ui, sans-serif';
       const label = a.nickname === 'Lippe' ? 'Lippe' : a.name;
       const nw = ctx.measureText(label).width + 16;
@@ -2041,7 +1469,6 @@
       ctx.fillStyle = '#fef3c7'; ctx.textAlign = 'center';
       ctx.fillText(label, px + 3, py + 17);
 
-      // Thought bubble
       if (showBubbles) {
         const msg = rt.chatBubbleTimer > 0 && rt.chatBubble ? rt.chatBubble : (rt.actionLabel || a.thoughts[rt.thoughtIdx]);
         ctx.font = 'bold 9.5px Inter, system-ui, sans-serif';
@@ -2097,29 +1524,22 @@
       ctx.scale(cam.zoom, cam.zoom);
       ctx.translate(-cam.x, -cam.y);
 
-      // Layer 0: Pre-rendered background image
       if (mapReady) ctx.drawImage(mapImg, 0, 0, WORLD_W, WORLD_H);
       else drawMapFallback();
 
-      // Layer 1: Additive light / water shimmer / speaker pulse (no shadowBlur!)
       ctx.globalCompositeOperation = 'lighter';
-      // Pool shimmer throttled softly
       const waveA = 0.08 + Math.sin(Math.floor(t * 10) * 0.45) * 0.05;
       ctx.fillStyle = `rgba(103, 232, 249, ${waveA.toFixed(3)})`;
       ctx.fillRect(540, 505, 160, 75);
-      // Warm lanterns
       const gAlpha = isNight ? 0.55 : 0.22;
       ctx.globalAlpha = gAlpha;
       ctx.drawImage(warmGlow, 408, 435, 110, 110);
       ctx.drawImage(warmGlow, 815, 535, 96, 96);
       ctx.drawImage(warmGlow, 1080, 490, 120, 120);
-      // Cyan tech lab monitor glow
       ctx.drawImage(cyanGlow, 195, 210, 120, 120);
-      // Purple AI room glow
       ctx.drawImage(purpleGlow, 715, 125, 130, 130);
       ctx.globalAlpha = 1;
 
-      // Studio speaker vibration ring when musicPulse ON
       if (musicPulse) {
         const phase = (t * (musicBpm / 60)) % 1;
         const rad = 12 + phase * 42;
@@ -2130,13 +1550,11 @@
       }
       ctx.globalCompositeOperation = 'source-over';
 
-      // Night atmospheric overlay
       if (isNight) {
         ctx.fillStyle = 'rgba(10, 18, 40, 0.36)';
         ctx.fillRect(0, 0, WORLD_W, WORLD_H);
       }
 
-      // Layer 2 & 3: Depth-sorted entities (agents + Sucy)
       const drawList = agents.map((a) => ({ y: runtime[a.id].y, fn: () => drawAgentSprite(a, runtime[a.id], now) }));
       drawList.push({ y: sucy.y, fn: () => drawSucy(now) });
       drawList.sort((a, b) => a.y - b.y);
@@ -2156,7 +1574,6 @@
         ctx.restore();
       }
 
-      // Layer 4: Pooled smoke particles
       for (let i = 0; i < smokePool.length; i++) {
         const p = smokePool[i];
         if (!p.active) continue;
@@ -2166,7 +1583,6 @@
         ctx.beginPath(); ctx.arc(p.x, p.y, s * 0.5, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Interactive black studio monitor hover highlight (Build 16)
       if (isHoveringMonitor && !debugColliders) {
         const mx = MONITOR_HITBOX.x * WORLD_W, my = MONITOR_HITBOX.y * WORLD_H;
         const mw = MONITOR_HITBOX.w * WORLD_W, mh = MONITOR_HITBOX.h * WORLD_H;
@@ -2190,7 +1606,6 @@
         ctx.restore();
       }
 
-      // Optional F2 Collision Debug Overlay (borders + isometric polygons)
       if (debugColliders) {
         SOLID_RECTS.forEach((r) => {
           ctx.fillStyle = 'rgba(239, 68, 68, 0.16)';
@@ -2253,11 +1668,25 @@
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
       const k = e.key.toLowerCase();
+      if (k === 'escape') {
+        const rackModal = document.getElementById('channel-rack-modal');
+        if (rackModal && !rackModal.classList.contains('hidden')) {
+          closeChannelRack();
+          return;
+        }
+        if (!document.getElementById('ideas-modal').classList.contains('hidden')) {
+          closeIdeasModal();
+          return;
+        }
+        if (debugColliders && ceDraftPts.length > 0) {
+          ceDraftPts = [];
+          showToast('Rascunho cancelado');
+          return;
+        }
+      }
       keys[k] = true;
       if (k === 'f2') toggleDebug();
       if (debugColliders && k === 'enter' && ceDraftPts.length >= 3) closeDraftPolygon();
-      if (k === 'escape' && !document.getElementById('ideas-modal').classList.contains('hidden')) { closeIdeasModal(); return; }
-      if (debugColliders && k === 'escape' && ceDraftPts.length > 0) { ceDraftPts = []; showToast('Rascunho cancelado'); }
     });
     window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
@@ -2386,7 +1815,7 @@
       }
     });
 
-    // Two-finger pinch-to-zoom for iPhone XR / mobile touch
+    // Two-finger pinch-to-zoom for mobile touch
     let lastPinchDist = null;
     canvas.addEventListener('touchmove', (e) => {
       if (e.touches.length === 2) {
@@ -2408,6 +1837,15 @@
       cam.goalZoom = Math.max(getMinZoom(), Math.min(3.0, cam.goalZoom - e.deltaY * 0.0016));
     }, { passive: false });
 
+    // Prevent clicks inside floating modals from propagating to the canvas
+    ['music-modal', 'channel-rack-modal'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('pointerdown', (e) => e.stopPropagation());
+        el.addEventListener('wheel', (e) => e.stopPropagation(), { passive: true });
+      }
+    });
+
     function showToast(msg, ms = 2200) {
       const el = document.getElementById('toast');
       el.textContent = msg; el.style.opacity = '1';
@@ -2416,12 +1854,36 @@
     }
 
     // -----------------------------------------------------------------
-    // MUSIC PLAYER (Spotify / YouTube Embed)
+    // MUSIC PLAYER (Build 21: Spotify IFrame API + Local Folder Playlist)
     // -----------------------------------------------------------------
+    let spotifyIFrameAPI = null;
+    let activeSpotifyController = null;
+    let spotifyAutoplayTimer = null;
+
+    window.onSpotifyIframeApiReady = (IFrameAPI) => {
+      spotifyIFrameAPI = IFrameAPI;
+    };
+
+    function parseSpotifyLink(raw) {
+      const m = raw.trim().match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/([a-zA-Z0-9]+)/i);
+      if (!m) return null;
+      const type = m[1].toLowerCase();
+      const id = m[2];
+      const isList = ['playlist', 'album', 'artist', 'show'].includes(type);
+      return {
+        type,
+        id,
+        isList,
+        uri: `spotify:${type}:${id}`,
+        embedUrl: `https://open.spotify.com/embed/${type}/${id}?utm_source=generator&theme=0`,
+        height: isList ? 380 : 152,
+      };
+    }
+
     function toEmbedUrl(raw) {
       const url = raw.trim();
-      const sp = url.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode)\/([a-zA-Z0-9]+)/);
-      if (sp) return `https://open.spotify.com/embed/${sp[1]}/${sp[2]}?theme=0`;
+      const sp = parseSpotifyLink(url);
+      if (sp) return sp.embedUrl;
       const ytList = url.match(/[?&]list=([a-zA-Z0-9_-]+)/);
       if (url.includes('youtube.com/playlist') && ytList) return `https://www.youtube.com/embed/videoseries?list=${ytList[1]}`;
       const yt = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
@@ -2429,24 +1891,317 @@
       return null;
     }
 
+    function setAutoplayHint(msg, show = true) {
+      const el = document.getElementById('music-autoplay-status');
+      if (!el) return;
+      el.textContent = msg || '';
+      el.classList.toggle('hidden', !show || !msg);
+    }
+
+    // Local playlist state
+    let localTracks = [];
+    let localOrder = [];
+    let localPos = 0;
+    let localShuffle = false;
+    let localRepeat = true;
+    let localAudioUrl = null;
+    let localFolderName = '';
+
+    function fisherYatesShuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function cleanupLocalAudioUrl() {
+      if (localAudioUrl) {
+        try { URL.revokeObjectURL(localAudioUrl); } catch {}
+        localAudioUrl = null;
+      }
+    }
+
+    function cleanTrackName(name) {
+      return String(name || '').replace(/\.(mp3|wav|m4a|ogg|flac|aac)$/i, '');
+    }
+
+    function rebuildLocalOrder(keepCurrent = true) {
+      const currentTrackIdx = keepCurrent && localOrder.length ? localOrder[localPos] : null;
+      const base = localTracks.map((_, i) => i);
+      if (localShuffle) {
+        const shuffled = fisherYatesShuffle(base);
+        if (currentTrackIdx !== null) {
+          const curInShuf = shuffled.indexOf(currentTrackIdx);
+          if (curInShuf > 0) {
+            shuffled.splice(curInShuf, 1);
+            shuffled.unshift(currentTrackIdx);
+          }
+        }
+        localOrder = shuffled;
+        localPos = 0;
+      } else {
+        localOrder = base;
+        localPos = currentTrackIdx !== null ? Math.max(0, base.indexOf(currentTrackIdx)) : 0;
+      }
+    }
+
+    function updateLocalPlaylistUI() {
+      const subtitle = document.getElementById('lp-subtitle');
+      const counter = document.getElementById('lp-counter');
+      const titleEl = document.getElementById('lp-now-title');
+      const shuffleBtn = document.getElementById('lp-shuffle');
+      const repeatBtn = document.getElementById('lp-repeat');
+      const listEl = document.getElementById('local-playlist-list');
+
+      if (!localTracks.length) return;
+      const activeIdx = localOrder[localPos];
+      const activeFile = localTracks[activeIdx];
+
+      if (subtitle) subtitle.textContent = `${localTracks.length} faixa${localTracks.length === 1 ? '' : 's'} • ${localShuffle ? 'Ordem aleatória' : 'Ordem normal'}`;
+      if (counter) counter.textContent = `${localPos + 1}/${localTracks.length}`;
+      if (titleEl && activeFile) titleEl.textContent = cleanTrackName(activeFile.name);
+
+      if (shuffleBtn) {
+        shuffleBtn.className = `h-9 rounded-xl border transition flex items-center justify-center ${
+          localShuffle
+            ? 'bg-violet-600 border-violet-400/70 text-white shadow-[0_0_12px_rgba(139,92,246,0.45)]'
+            : 'bg-white/5 hover:bg-white/15 border-white/10 text-stone-300'
+        }`;
+      }
+      if (repeatBtn) {
+        repeatBtn.className = `h-9 rounded-xl border transition flex items-center justify-center ${
+          localRepeat
+            ? 'bg-violet-600/35 border-violet-400/50 text-violet-100'
+            : 'bg-white/5 hover:bg-white/15 border-white/10 text-stone-400'
+        }`;
+      }
+
+      if (listEl) {
+        listEl.querySelectorAll('[data-track-idx]').forEach((btn) => {
+          const idx = Number(btn.dataset.trackIdx);
+          const isActive = idx === activeIdx;
+          btn.className = `w-full text-left px-2.5 py-2 rounded-xl text-[11px] flex items-center gap-2 transition ${
+            isActive
+              ? 'bg-violet-700/45 border border-violet-400/45 text-white font-bold'
+              : 'bg-white/5 hover:bg-white/10 border border-transparent text-stone-300'
+          }`;
+          if (isActive) {
+            try { btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+          }
+        });
+      }
+    }
+
+    function syncPlayPauseIcon(isPlaying) {
+      const btn = document.getElementById('lp-play');
+      if (!btn) return;
+      btn.innerHTML = `<i data-lucide="${isPlaying ? 'pause' : 'play'}" class="w-4 h-4 fill-current"></i>`;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function playLocalTrackAtPos(pos, autoPlay = true) {
+      if (!localTracks.length || !localOrder.length) return;
+      localPos = ((pos % localOrder.length) + localOrder.length) % localOrder.length;
+      const file = localTracks[localOrder[localPos]];
+      if (!file) return;
+
+      cleanupLocalAudioUrl();
+      localAudioUrl = URL.createObjectURL(file);
+
+      const audioEl = document.getElementById('local-audio-el');
+      if (audioEl) {
+        audioEl.src = localAudioUrl;
+        audioEl.volume = 0.80;
+        if (autoPlay) {
+          audioEl.play().then(() => syncPlayPauseIcon(true)).catch(() => syncPlayPauseIcon(false));
+        } else {
+          syncPlayPauseIcon(false);
+        }
+      }
+      updateLocalPlaylistUI();
+    }
+
+    function mountLocalPlaylistUI() {
+      const modal = document.getElementById('music-modal');
+      const box = document.getElementById('music-embed-box');
+      const popupBtn = document.getElementById('btn-open-popup-music');
+
+      clearTimeout(spotifyAutoplayTimer);
+      activeSpotifyController = null;
+      popupBtn.classList.add('hidden');
+      setAutoplayHint('', false);
+      modal.classList.add('is-playlist-mode');
+      box.style.minHeight = '320px';
+
+      box.innerHTML = `
+        <div class="w-full h-full flex flex-col gap-2 text-left">
+          <div class="flex items-center justify-between gap-2 px-1 shrink-0">
+            <div class="min-w-0">
+              <div class="text-[11px] font-extrabold text-violet-100 truncate">📁 ${escapeHtml(localFolderName || 'Pasta Local')}</div>
+              <div id="lp-subtitle" class="text-[9.5px] text-stone-400"></div>
+            </div>
+            <span id="lp-counter" class="px-2 py-0.5 rounded-lg bg-violet-900/50 border border-violet-500/35 text-[10px] font-mono text-violet-200 shrink-0"></span>
+          </div>
+
+          <div class="p-2.5 rounded-2xl bg-violet-950/35 border border-violet-500/30 space-y-2 shrink-0">
+            <div id="lp-now-title" class="text-[11px] font-bold text-white truncate"></div>
+            <audio id="local-audio-el" controls preload="auto" class="w-full h-8"></audio>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1.5 shrink-0">
+            <button id="lp-prev" class="h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-stone-200 transition flex items-center justify-center" title="Anterior">
+              <i data-lucide="skip-back" class="w-4 h-4 fill-current"></i>
+            </button>
+            <button id="lp-play" class="h-9 rounded-xl bg-violet-600 hover:bg-violet-500 border border-violet-400/60 text-white transition flex items-center justify-center shadow-[0_0_12px_rgba(124,58,237,0.45)]" title="Play / Pause">
+              <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            </button>
+            <button id="lp-next" class="h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-stone-200 transition flex items-center justify-center" title="Próxima">
+              <i data-lucide="skip-forward" class="w-4 h-4 fill-current"></i>
+            </button>
+            <button id="lp-shuffle" class="h-9 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-stone-300 transition flex items-center justify-center" title="Ordem aleatória (toca todas antes de repetir)">
+              <i data-lucide="shuffle" class="w-4 h-4"></i>
+            </button>
+            <button id="lp-repeat" class="h-9 rounded-xl bg-violet-600/35 border border-violet-400/50 text-violet-100 transition flex items-center justify-center" title="Repetir playlist">
+              <i data-lucide="repeat" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div id="local-playlist-list" class="flex-1 min-h-[140px] max-h-[260px] overflow-y-auto space-y-1 pr-1">
+            ${localTracks.map((f, idx) => `
+              <button data-track-idx="${idx}" class="w-full text-left px-2.5 py-2 rounded-xl text-[11px] flex items-center gap-2 transition bg-white/5 hover:bg-white/10 border border-transparent text-stone-300">
+                <span class="text-[9.5px] font-mono text-stone-500 w-5 text-right shrink-0">${idx + 1}</span>
+                <span class="truncate">${escapeHtml(cleanTrackName(f.name))}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      if (window.lucide) lucide.createIcons();
+
+      const audioEl = document.getElementById('local-audio-el');
+      audioEl.addEventListener('play', () => syncPlayPauseIcon(true));
+      audioEl.addEventListener('pause', () => syncPlayPauseIcon(false));
+      audioEl.addEventListener('ended', () => {
+        if (localPos < localOrder.length - 1) {
+          playLocalTrackAtPos(localPos + 1, true);
+        } else if (localRepeat) {
+          if (localShuffle) localOrder = fisherYatesShuffle(localTracks.map((_, i) => i));
+          playLocalTrackAtPos(0, true);
+        } else {
+          syncPlayPauseIcon(false);
+        }
+      });
+
+      document.getElementById('lp-prev').onclick = () => {
+        if (audioEl.currentTime > 3) { audioEl.currentTime = 0; return; }
+        playLocalTrackAtPos(localPos - 1, true);
+      };
+      document.getElementById('lp-next').onclick = () => {
+        playLocalTrackAtPos(localPos + 1, true);
+      };
+      document.getElementById('lp-play').onclick = () => {
+        if (audioEl.paused) audioEl.play().catch(() => {});
+        else audioEl.pause();
+      };
+      document.getElementById('lp-shuffle').onclick = () => {
+        localShuffle = !localShuffle;
+        rebuildLocalOrder(true);
+        updateLocalPlaylistUI();
+        showToast(localShuffle ? 'Aleatório ON — vai tocar todas antes de repetir' : 'Ordem normal restaurada', 1800);
+      };
+      document.getElementById('lp-repeat').onclick = () => {
+        localRepeat = !localRepeat;
+        updateLocalPlaylistUI();
+        showToast(localRepeat ? 'Repetir playlist: ON' : 'Repetir playlist: OFF', 1500);
+      };
+      box.querySelectorAll('[data-track-idx]').forEach((btn) => {
+        btn.onclick = () => {
+          const trackIdx = Number(btn.dataset.trackIdx);
+          const posInOrder = localOrder.indexOf(trackIdx);
+          if (posInOrder >= 0) playLocalTrackAtPos(posInOrder, true);
+        };
+      });
+
+      musicPulse = true;
+      document.getElementById('btn-toggle-pulse').textContent = 'Pulsar Caixas: ON';
+      playLocalTrackAtPos(0, true);
+    }
+
     let lastMusicRaw = '';
     function loadMusicEmbed(raw) {
+      const modal = document.getElementById('music-modal');
       const box = document.getElementById('music-embed-box');
       const popupBtn = document.getElementById('btn-open-popup-music');
       lastMusicRaw = (raw || '').trim();
+      clearTimeout(spotifyAutoplayTimer);
+      activeSpotifyController = null;
+      cleanupLocalAudioUrl();
+
+      const sp = parseSpotifyLink(lastMusicRaw);
       const embed = toEmbedUrl(lastMusicRaw);
-      if (!embed) { box.textContent = 'Link inválido. Use um link de track/playlist do Spotify ou vídeo do YouTube.'; popupBtn.classList.add('hidden'); return; }
+      if (!embed) {
+        modal.classList.remove('is-playlist-mode');
+        setAutoplayHint('', false);
+        box.textContent = 'Link inválido. Use um link de música, playlist, álbum ou episódio do Spotify (ou vídeo do YouTube).';
+        popupBtn.classList.add('hidden');
+        return;
+      }
       try { localStorage.setItem(MUSIC_KEY, lastMusicRaw); } catch {}
-      const isSpotify = embed.includes('spotify');
-      const isYouTube = embed.includes('youtube.com');
-      const isFileProto = location.protocol === 'file:';
 
       popupBtn.classList.remove('hidden');
 
+      if (sp) {
+        modal.classList.toggle('is-playlist-mode', sp.isList);
+        box.style.minHeight = `${sp.height}px`;
+        box.innerHTML = `<div id="spotify-embed-target" class="w-full h-full"></div>`;
+        setAutoplayHint(`Carregando ${sp.isList ? 'playlist/álbum' : 'faixa'}... tentando play automático em 1,8s.`, true);
+
+        const mountFallbackIframe = () => {
+          box.innerHTML = `<iframe src="${sp.embedUrl}" width="100%" height="${sp.height}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" class="rounded-lg"></iframe>`;
+          setAutoplayHint('Se o navegador pausar o autoplay, clique no ▶ Play do player.', true);
+        };
+
+        if (spotifyIFrameAPI) {
+          try {
+            spotifyIFrameAPI.createController(
+              document.getElementById('spotify-embed-target'),
+              { uri: sp.uri, width: '100%', height: sp.height, theme: 0 },
+              (EmbedController) => {
+                activeSpotifyController = EmbedController;
+                spotifyAutoplayTimer = setTimeout(() => {
+                  try {
+                    EmbedController.play();
+                    setAutoplayHint('Play automático enviado! Se não iniciar, clique em ▶ Play.', true);
+                  } catch {
+                    setAutoplayHint('Clique em ▶ Play na primeira reprodução (restrição do navegador).', true);
+                  }
+                }, 1800);
+              }
+            );
+          } catch {
+            mountFallbackIframe();
+          }
+        } else {
+          mountFallbackIframe();
+        }
+        musicPulse = true;
+        document.getElementById('btn-toggle-pulse').textContent = 'Pulsar Caixas: ON';
+        return;
+      }
+
+      modal.classList.remove('is-playlist-mode');
+      box.style.minHeight = '165px';
+      setAutoplayHint('', false);
+      const isYouTube = embed.includes('youtube.com');
+      const isFileProto = location.protocol === 'file:';
+
       if (isYouTube && isFileProto) {
         box.innerHTML = `
-          <div class="text-[11px] text-violet-200 font-bold">YouTube bloqueia embed em arquivo local (Erro 153)</div>
-          <div class="text-[10px] text-stone-300 leading-relaxed">Abrindo direto via <span class="font-mono">file://</span>, o YouTube exige <span class="font-mono">http://localhost</span>. Clique abaixo pra ouvir em mini-janela ou carregue um MP3/WAV local!</div>
+          <div class="text-[11px] text-violet-200 font-bold">YouTube abre melhor em mini-janela</div>
+          <div class="text-[10px] text-stone-300 leading-relaxed">Clique abaixo para ouvir em outra janela enquanto usa o estúdio.</div>
           <button id="btn-yt-mini-launch" class="mt-1 px-3 py-1.5 rounded-lg bg-violet-700 hover:bg-violet-600 text-white text-[10px] font-bold">▶ Ouvir em Mini-Janela</button>
         `;
         box.querySelector('#btn-yt-mini-launch').onclick = () => window.open(lastMusicRaw, 'abstract_music', 'width=460,height=340');
@@ -2455,10 +2210,512 @@
         return;
       }
 
-      box.innerHTML = `<iframe src="${embed}" width="100%" height="${isSpotify ? 80 : 165}" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" class="rounded-lg"></iframe>`;
+      box.innerHTML = `<iframe src="${embed}" width="100%" height="165" frameborder="0" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" class="rounded-lg"></iframe>`;
       musicPulse = true;
       document.getElementById('btn-toggle-pulse').textContent = 'Pulsar Caixas: ON';
     }
+
+    // -----------------------------------------------------------------
+    // BUILD 21: INTEGRATED CHANNEL RACK ENGINE (Build 3 Layout, NO MIDI)
+    // -----------------------------------------------------------------
+    const CR_MAX_STEPS = 64;
+    const CR_STEPS_PER_BAR = 16;
+    let crStepCount = 64;
+    let crBpm = 120;
+    let crSwingPct = 0;
+    let crFilter = 'all';
+    let crIsPlaying = false;
+    let crSelectedId = 1;
+    let crNextId = 9;
+    let crPendingSampleId = null;
+    const crBarActive = [true, false, false, false];
+
+    const crChannels = Array.from({ length: 8 }, (_, idx) => {
+      const num = idx + 1;
+      return {
+        id: num,
+        name: `Canal ${String(num).padStart(2, '0')}`,
+        mixer: num === 1 ? '1' : '---',
+        muted: false,
+        pan: 0,
+        volume: 0.9,
+        buffer: null,
+        fileName: null,
+        steps: new Array(CR_MAX_STEPS).fill(false),
+        gainNode: null,
+        panNode: null,
+      };
+    });
+
+    let crMasterGain = null;
+    let crLookaheadTimer = null;
+    let crSchedulerStep = 0;
+    let crNextNoteTime = 0;
+    let crVisualStep = -1;
+    let crVisualQueue = [];
+
+    function crEnsureAudioNodes() {
+      const ctxA = ensureAudioCtx();
+      if (!ctxA) return null;
+      if (!crMasterGain) {
+        crMasterGain = ctxA.createGain();
+        crMasterGain.gain.value = 0.95;
+        crMasterGain.connect(ctxA.destination);
+      }
+      crChannels.forEach((ch) => {
+        if (!ch.gainNode) {
+          ch.gainNode = ctxA.createGain();
+          ch.panNode = ctxA.createStereoPanner();
+          ch.gainNode.gain.value = ch.muted ? 0 : ch.volume;
+          ch.panNode.pan.value = ch.pan;
+          ch.gainNode.connect(ch.panNode);
+          ch.panNode.connect(crMasterGain);
+        }
+      });
+      return ctxA;
+    }
+
+    function crUpdateChannelAudio(ch) {
+      if (!audioCtx || !ch.gainNode || !ch.panNode) return;
+      ch.gainNode.gain.setTargetAtTime(ch.muted ? 0 : ch.volume, audioCtx.currentTime, 0.01);
+      ch.panNode.pan.setTargetAtTime(ch.pan, audioCtx.currentTime, 0.01);
+    }
+
+    function crTriggerChannel(ch, when = 0) {
+      const ctxA = crEnsureAudioNodes();
+      if (!ctxA || ch.muted) return;
+      const playTime = when > 0 ? when : ctxA.currentTime;
+      if (ch.buffer) {
+        const src = ctxA.createBufferSource();
+        src.buffer = ch.buffer;
+        src.connect(ch.gainNode);
+        src.start(playTime);
+      }
+      if (when === 0) {
+        const row = document.querySelector(`.cr-row[data-cr-ch-id="${ch.id}"]`);
+        if (row) {
+          row.classList.add('is-triggered');
+          clearTimeout(row._flashT);
+          row._flashT = setTimeout(() => row.classList.remove('is-triggered'), 110);
+        }
+      }
+    }
+
+    function crGetNextPlayableStep(fromStep) {
+      const totalBars = Math.ceil(crStepCount / CR_STEPS_PER_BAR);
+      for (let off = 0; off < crStepCount; off++) {
+        const s = (fromStep + off) % crStepCount;
+        const b = Math.floor(s / CR_STEPS_PER_BAR);
+        if (b < totalBars && crBarActive[b]) return s;
+      }
+      return -1;
+    }
+
+    function crScheduler() {
+      if (!audioCtx) return;
+      const scheduleAhead = 0.1;
+      while (crNextNoteTime < audioCtx.currentTime + scheduleAhead) {
+        const playable = crGetNextPlayableStep(crSchedulerStep);
+        if (playable === -1) {
+          crNextNoteTime += 0.12;
+          break;
+        }
+        crSchedulerStep = playable;
+        const base16th = 60 / crBpm / 4;
+        const isOdd = crSchedulerStep % 2 === 1;
+        const swingOffset = isOdd ? base16th * (crSwingPct / 100) * 0.66 : 0;
+        const scheduledTime = crNextNoteTime + swingOffset;
+
+        crChannels.forEach((ch) => {
+          if (ch.steps[crSchedulerStep] && !ch.muted) {
+            crTriggerChannel(ch, scheduledTime);
+          }
+        });
+
+        crVisualQueue.push({ step: crSchedulerStep, time: scheduledTime });
+        crNextNoteTime += base16th;
+        crSchedulerStep = (crSchedulerStep + 1) % crStepCount;
+      }
+    }
+
+    function crUpdatePlayheadLoop() {
+      if (!crIsPlaying) return;
+      const now = audioCtx ? audioCtx.currentTime : 0;
+      let lastStep = crVisualStep;
+      while (crVisualQueue.length && crVisualQueue[0].time <= now) {
+        lastStep = crVisualQueue.shift().step;
+      }
+      if (lastStep !== crVisualStep) {
+        crVisualStep = lastStep;
+        crHighlightPlayhead();
+      }
+      requestAnimationFrame(crUpdatePlayheadLoop);
+    }
+
+    function crHighlightPlayhead() {
+      document.querySelectorAll('.cr-step-pad.is-playhead').forEach((el) => el.classList.remove('is-playhead'));
+      if (crVisualStep >= 0) {
+        document.querySelectorAll(`.cr-step-pad[data-cr-step="${crVisualStep}"]`).forEach((el) => {
+          el.classList.add('is-playhead');
+        });
+        document.getElementById('cr-playhead-readout').textContent = `STEP ${String(crVisualStep + 1).padStart(2, '0')}/${crStepCount}`;
+      }
+    }
+
+    function crStartPlayback() {
+      const ctxA = crEnsureAudioNodes();
+      if (!ctxA || crIsPlaying) return;
+      crIsPlaying = true;
+      crSchedulerStep = 0;
+      crNextNoteTime = ctxA.currentTime + 0.04;
+      crVisualQueue = [];
+      crLookaheadTimer = setInterval(crScheduler, 25);
+      crUpdatePlayheadLoop();
+      document.getElementById('cr-play-icon').setAttribute('data-lucide', 'square');
+      document.getElementById('cr-play-label').textContent = 'Stop';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function crStopPlayback() {
+      crIsPlaying = false;
+      clearInterval(crLookaheadTimer);
+      crLookaheadTimer = null;
+      crVisualQueue = [];
+      crVisualStep = -1;
+      crHighlightPlayhead();
+      document.getElementById('cr-playhead-readout').textContent = 'STEP --';
+      document.getElementById('cr-play-icon').setAttribute('data-lucide', 'play');
+      document.getElementById('cr-play-label').textContent = 'Play';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function crFormatPan(p) {
+      const pct = Math.round(Math.abs(p) * 100);
+      if (pct < 3) return 'C';
+      return p < 0 ? `L${pct}` : `R${pct}`;
+    }
+
+    function crBindKnob(el, { get, set, min, max, resetVal, onFormat }) {
+      const applyVisual = (val) => {
+        const norm = (val - min) / (max - min);
+        el.style.setProperty('--deg', `${(-135 + norm * 270).toFixed(1)}deg`);
+        if (onFormat) el.title = onFormat(val);
+      };
+      applyVisual(get());
+      el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const startY = e.clientY;
+        const startVal = get();
+        el.setPointerCapture(e.pointerId);
+        const onMove = (ev) => {
+          const delta = (startY - ev.clientY) / 110;
+          const next = Math.max(min, Math.min(max, startVal + delta * (max - min)));
+          set(next);
+          applyVisual(next);
+        };
+        const onUp = () => {
+          el.removeEventListener('pointermove', onMove);
+          el.removeEventListener('pointerup', onUp);
+        };
+        el.addEventListener('pointermove', onMove);
+        el.addEventListener('pointerup', onUp);
+      });
+      el.addEventListener('dblclick', (e) => {
+        e.stopPropagation();
+        set(resetVal);
+        applyVisual(resetVal);
+      });
+    }
+
+    function crRenderBarsHeader() {
+      const row = document.getElementById('cr-bars-header-row');
+      if (!row) return;
+      row.innerHTML = '';
+      const numBars = Math.ceil(crStepCount / CR_STEPS_PER_BAR);
+      const widthPx = 16 * 22 + 15 * 3 + 3 * 6;
+      for (let b = 0; b < numBars; b++) {
+        const pill = document.createElement('button');
+        const active = crBarActive[b];
+        pill.style.width = `${widthPx}px`;
+        pill.className = `cr-bar-pill ${active ? 'is-active' : 'is-muted'} ${b < numBars - 1 ? 'cr-bar-gap' : ''}`;
+        pill.innerHTML = `<span>Compasso ${b + 1}</span><span class="opacity-70 text-[9px]">${active ? 'ATIVO' : 'MUDO'}</span>`;
+        pill.onclick = () => {
+          crBarActive[b] = !crBarActive[b];
+          showToast(`Compasso ${b + 1} ${crBarActive[b] ? 'ativado' : 'mutado'}`, 1400);
+          crRenderBarsHeader();
+          crRenderChannels();
+        };
+        row.appendChild(pill);
+      }
+    }
+
+    function crRenderChannels() {
+      const container = document.getElementById('cr-channels-container');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const visible = crFilter === 'active'
+        ? crChannels.filter((ch) => !ch.muted && (ch.buffer || ch.steps.slice(0, crStepCount).some(Boolean)))
+        : crChannels;
+
+      if (!visible.length) {
+        container.innerHTML = '<div class="text-xs text-zinc-400 py-6 text-center">Nenhum canal ativo com sample ou steps. Troque o filtro para <strong>All</strong>.</div>';
+        document.getElementById('cr-channel-count').textContent = `${crChannels.length} ${crChannels.length === 1 ? 'canal' : 'canais'}`;
+        return;
+      }
+
+      visible.forEach((ch) => {
+        const row = document.createElement('div');
+        row.dataset.crChId = String(ch.id);
+        row.className = `cr-row flex items-center gap-2.5 ${ch.id === crSelectedId ? 'is-selected' : ''}`;
+
+        const left = document.createElement('div');
+        left.className = 'w-[298px] shrink-0 flex items-center gap-1.5';
+
+        const led = document.createElement('button');
+        led.className = `cr-led ${ch.muted ? '' : 'is-on'}`;
+        led.title = ch.muted ? 'Desmutar canal' : 'Mutar canal';
+        led.onclick = () => {
+          ch.muted = !ch.muted;
+          crUpdateChannelAudio(ch);
+          crRenderChannels();
+        };
+
+        const panWrap = document.createElement('div');
+        panWrap.className = 'flex flex-col items-center w-8';
+        const panKnob = document.createElement('div');
+        panKnob.className = 'cr-knob knob-pan';
+        const panTxt = document.createElement('span');
+        panTxt.className = 'text-[8px] font-mono text-zinc-400 leading-none mt-0.5';
+        panTxt.textContent = crFormatPan(ch.pan);
+        crBindKnob(panKnob, {
+          get: () => ch.pan,
+          set: (v) => { ch.pan = v; panTxt.textContent = crFormatPan(v); crUpdateChannelAudio(ch); },
+          min: -1, max: 1, resetVal: 0,
+          onFormat: (v) => `Pan: ${crFormatPan(v)} (duplo clique para centralizar)`,
+        });
+        panWrap.append(panKnob, panTxt);
+
+        const volWrap = document.createElement('div');
+        volWrap.className = 'flex flex-col items-center w-8';
+        const volKnob = document.createElement('div');
+        volKnob.className = 'cr-knob';
+        const volTxt = document.createElement('span');
+        volTxt.className = 'text-[8px] font-mono text-violet-300/85 leading-none mt-0.5';
+        volTxt.textContent = `${Math.round(ch.volume * 100)}%`;
+        crBindKnob(volKnob, {
+          get: () => ch.volume,
+          set: (v) => { ch.volume = v; volTxt.textContent = `${Math.round(v * 100)}%`; crUpdateChannelAudio(ch); },
+          min: 0, max: 1.2, resetVal: 0.9,
+          onFormat: (v) => `Volume: ${Math.round(v * 100)}% (duplo clique para resetar)`,
+        });
+        volWrap.append(volKnob, volTxt);
+
+        const mixer = document.createElement('button');
+        mixer.className = 'cr-mixer-box';
+        mixer.textContent = ch.mixer;
+        mixer.title = 'Track do mixer (clique para ciclar --- / 1..9)';
+        mixer.onclick = () => {
+          const cur = ch.mixer === '---' ? 0 : parseInt(ch.mixer, 10);
+          const next = cur >= 9 ? 0 : cur + 1;
+          ch.mixer = next === 0 ? '---' : String(next);
+          mixer.textContent = ch.mixer;
+        };
+
+        const nameBtn = document.createElement('button');
+        nameBtn.className = `cr-channel-btn ${ch.buffer ? 'has-sample' : ''}`;
+        nameBtn.title = ch.buffer
+          ? `${ch.fileName} — Clique para trocar | Botão direito para ouvir`
+          : 'Clique para carregar um sample local (.wav, .mp3, .ogg, .m4a)';
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'truncate';
+        nameSpan.textContent = ch.name;
+        nameBtn.appendChild(nameSpan);
+
+        if (ch.buffer) {
+          const auditionBtn = document.createElement('span');
+          auditionBtn.className = 'text-violet-300 hover:text-white shrink-0';
+          auditionBtn.textContent = '▶';
+          auditionBtn.title = 'Ouvir sample';
+          auditionBtn.onclick = (ev) => { ev.stopPropagation(); crTriggerChannel(ch, 0); };
+          nameBtn.appendChild(auditionBtn);
+        }
+
+        nameBtn.onclick = () => {
+          crSelectedId = ch.id;
+          crPendingSampleId = ch.id;
+          document.getElementById('cr-sample-file-input').click();
+        };
+        nameBtn.oncontextmenu = (ev) => {
+          ev.preventDefault();
+          if (ch.buffer) crTriggerChannel(ch, 0);
+          else showToast('Carregue um sample primeiro.', 1600);
+        };
+
+        const selBar = document.createElement('div');
+        selBar.className = 'cr-select-bar';
+        selBar.onclick = () => { crSelectedId = ch.id; crRenderChannels(); };
+
+        left.append(led, panWrap, volWrap, mixer, nameBtn, selBar);
+
+        const grid = document.createElement('div');
+        grid.className = 'flex items-center gap-[3px]';
+        for (let s = 0; s < crStepCount; s++) {
+          const barIdx = Math.floor(s / CR_STEPS_PER_BAR);
+          const isPurpleGroup = Math.floor(s / 4) % 2 === 1;
+          const pad = document.createElement('button');
+          pad.dataset.crStep = String(s);
+          pad.className =
+            'cr-step-pad ' +
+            (isPurpleGroup ? 'group-purple' : 'group-gray') +
+            (crBarActive[barIdx] ? '' : ' is-bar-muted') +
+            (ch.steps[s] ? ' is-active' : '') +
+            (s === crVisualStep ? ' is-playhead' : '');
+          if (s % 16 === 15 && s !== crStepCount - 1) pad.classList.add('cr-bar-gap');
+          else if (s % 4 === 3 && s !== crStepCount - 1) pad.classList.add('cr-step-gap');
+          pad.title = `${ch.name} • Compasso ${barIdx + 1} • Step ${s + 1}`;
+          pad.onclick = () => {
+            ch.steps[s] = !ch.steps[s];
+            if (ch.steps[s] && !crBarActive[barIdx]) {
+              crBarActive[barIdx] = true;
+              showToast(`Compasso ${barIdx + 1} ativado automaticamente!`, 1600);
+              crRenderBarsHeader();
+              crRenderChannels();
+              return;
+            }
+            pad.classList.toggle('is-active', ch.steps[s]);
+          };
+          grid.appendChild(pad);
+        }
+
+        row.append(left, grid);
+        container.appendChild(row);
+      });
+
+      document.getElementById('cr-channel-count').textContent = `${crChannels.length} ${crChannels.length === 1 ? 'canal' : 'canais'}`;
+    }
+
+    function openChannelRack() {
+      const m = document.getElementById('channel-rack-modal');
+      m.classList.remove('hidden');
+      crRenderBarsHeader();
+      crRenderChannels();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeChannelRack() {
+      document.getElementById('channel-rack-modal').classList.add('hidden');
+    }
+
+    // Channel Rack Dragging by top bar
+    (() => {
+      const modal = document.getElementById('channel-rack-modal');
+      const handle = document.getElementById('cr-drag-handle');
+      let dragging = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, input, select, label')) return;
+        const rect = modal.getBoundingClientRect();
+        modal.style.transform = 'none';
+        modal.style.left = `${rect.left}px`;
+        modal.style.top = `${rect.top}px`;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origLeft = rect.left;
+        origTop = rect.top;
+        handle.setPointerCapture(e.pointerId);
+      });
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const nextL = Math.max(8, Math.min(window.innerWidth - 120, origLeft + (e.clientX - startX)));
+        const nextT = Math.max(8, Math.min(window.innerHeight - 80, origTop + (e.clientY - startY)));
+        modal.style.left = `${nextL}px`;
+        modal.style.top = `${nextT}px`;
+      });
+      handle.addEventListener('pointerup', () => { dragging = false; });
+    })();
+
+    // Channel Rack Event Wiring
+    document.getElementById('btn-rack-toggle').onclick = () => {
+      const m = document.getElementById('channel-rack-modal');
+      if (m.classList.contains('hidden')) openChannelRack();
+      else closeChannelRack();
+    };
+    document.getElementById('btn-close-rack').onclick = closeChannelRack;
+    document.getElementById('cr-btn-play').onclick = () => (crIsPlaying ? crStopPlayback() : crStartPlayback());
+    document.getElementById('cr-input-bpm').oninput = (e) => {
+      const v = Number(e.target.value);
+      if (Number.isFinite(v)) crBpm = Math.max(60, Math.min(200, v));
+    };
+    document.getElementById('cr-input-swing').oninput = (e) => {
+      crSwingPct = Number(e.target.value) || 0;
+      document.getElementById('cr-swing-val').textContent = `${crSwingPct}%`;
+    };
+    document.getElementById('cr-filter-select').onchange = (e) => {
+      crFilter = e.target.value;
+      crRenderChannels();
+    };
+    document.querySelectorAll('.cr-step-mode-btn').forEach((btn) => {
+      btn.onclick = () => {
+        const next = Number(btn.dataset.crSteps);
+        if (next === crStepCount) return;
+        crStepCount = next;
+        if (crVisualStep >= crStepCount) crVisualStep = 0;
+        document.querySelectorAll('.cr-step-mode-btn').forEach((b) => {
+          const act = Number(b.dataset.crSteps) === crStepCount;
+          b.className = act
+            ? 'cr-step-mode-btn px-2 py-1 rounded bg-violet-600 text-white font-bold transition'
+            : 'cr-step-mode-btn px-2 py-1 rounded text-zinc-400 hover:text-zinc-100 transition';
+        });
+        crRenderBarsHeader();
+        crRenderChannels();
+      };
+    });
+    document.getElementById('cr-btn-clear').onclick = () => {
+      crChannels.forEach((c) => c.steps.fill(false));
+      crRenderChannels();
+      showToast('Channel Rack: steps limpos!');
+    };
+    document.getElementById('cr-btn-add-channel').onclick = () => {
+      const id = crNextId++;
+      const ch = {
+        id,
+        name: `Canal ${String(id).padStart(2, '0')}`,
+        mixer: '---',
+        muted: false,
+        pan: 0,
+        volume: 0.9,
+        buffer: null,
+        fileName: null,
+        steps: new Array(CR_MAX_STEPS).fill(false),
+        gainNode: null,
+        panNode: null,
+      };
+      if (audioCtx) crEnsureAudioNodes();
+      crChannels.push(ch);
+      crSelectedId = id;
+      crRenderChannels();
+      showToast(`${ch.name} adicionado!`, 1600);
+    };
+    document.getElementById('cr-sample-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      const ch = crChannels.find((c) => c.id === crPendingSampleId);
+      e.target.value = '';
+      if (!file || !ch) return;
+      try {
+        const ctxA = crEnsureAudioNodes();
+        const arrBuf = await file.arrayBuffer();
+        ch.buffer = await ctxA.decodeAudioData(arrBuf);
+        ch.fileName = file.name.replace(/\.(wav|mp3|ogg|m4a)$/i, '');
+        ch.name = ch.fileName;
+        showToast(`Sample carregado: ${ch.fileName}`, 1800);
+        crRenderChannels();
+        crTriggerChannel(ch, 0);
+      } catch {
+        showToast('Não foi possível decodificar esse arquivo de áudio.', 2200);
+      }
+    });
 
     // -----------------------------------------------------------------
     // SIDE PANEL (Atividade / Chat / Prompt / Config)
@@ -2536,7 +2793,7 @@
         body.innerHTML = `${extra}${voiceBox}
           <div class="p-3 rounded-xl bg-white/5 border border-white/10 space-y-1.5 text-[11px]">
             <div><strong class="text-violet-200">Pensamento atual:</strong> "${a.thoughts[runtime[a.id].thoughtIdx]}"</div>
-            <div class="text-stone-300">Use <span class="font-mono">WASD</span> / setas para andar com o <strong>Lippe</strong> ou <span class="font-mono">F2</span> para ver colisores isométricos.</div>
+            <div class="text-stone-300">Use <span class="font-mono">WASD</span> / setas ou clique no chão para andar com o <strong>Lippe</strong>, ou <span class="font-mono">F2</span> para ver colisores.</div>
           </div>
           <button id="btn-open-chat-quick" class="w-full py-2 rounded-xl bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/40 text-violet-100 font-bold text-xs transition">Conversar com ${a.name}</button>`;
         body.querySelectorAll('[data-anim]').forEach((b) => { b.onclick = () => { lippeAnim = b.dataset.anim; animStart = performance.now(); renderPanel(); }; });
@@ -2779,25 +3036,44 @@
     document.getElementById('weather-pill').onclick = speakWeather;
     document.getElementById('btn-music-toggle').onclick = () => document.getElementById('music-modal').classList.toggle('hidden');
     document.getElementById('btn-close-music').onclick = () => document.getElementById('music-modal').classList.add('hidden');
+    document.getElementById('btn-reset-music-size').onclick = () => {
+      const m = document.getElementById('music-modal');
+      m.style.width = '';
+      m.style.height = '';
+    };
     document.getElementById('btn-load-music').onclick = () => loadMusicEmbed(document.getElementById('input-music-url').value);
+    document.getElementById('input-music-url').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') loadMusicEmbed(document.getElementById('input-music-url').value);
+    });
     document.getElementById('btn-open-popup-music').onclick = () => { if (lastMusicRaw) window.open(lastMusicRaw, 'abstract_music', 'width=460,height=340'); };
-    let localAudioUrl = null;
+
+    document.getElementById('input-local-folder').onchange = (e) => {
+      const files = Array.from(e.target.files || []).filter((f) => /\.(mp3|wav|m4a|ogg|flac|aac)$/i.test(f.name) || (f.type && f.type.startsWith('audio/')));
+      if (!files.length) {
+        showToast('Nenhum arquivo de áudio encontrado nessa pasta.', 2500);
+        return;
+      }
+      files.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR', { numeric: true, sensitivity: 'base' }));
+      localTracks = files;
+      const rel = files[0].webkitRelativePath || '';
+      localFolderName = rel ? rel.split('/')[0] : 'Pasta Local';
+      rebuildLocalOrder(false);
+      mountLocalPlaylistUI();
+      showToast(`${localTracks.length} faixa(s) carregadas de "${localFolderName}"!`, 2400);
+      e.target.value = '';
+    };
+
     document.getElementById('input-local-audio').onchange = (e) => {
       const f = e.target.files && e.target.files[0];
       if (!f) return;
-      if (localAudioUrl) { try { URL.revokeObjectURL(localAudioUrl); } catch {} }
-      localAudioUrl = URL.createObjectURL(f);
-      const box = document.getElementById('music-embed-box');
-      box.innerHTML = `
-        <div class="text-[10px] text-violet-200 font-bold truncate w-full">${escapeHtml(f.name)}</div>
-        <audio id="local-audio-el" src="${localAudioUrl}" controls preload="auto" class="w-full h-8 mt-1"></audio>
-      `;
-      const el = box.querySelector('#local-audio-el');
-      if (el) { el.volume = 0.80; el.play().catch(() => {}); }
-      musicPulse = true;
-      document.getElementById('btn-toggle-pulse').textContent = 'Pulsar Caixas: ON';
-      showToast('Beat local carregado (volume 80% limpo)!');
+      localTracks = [f];
+      localFolderName = 'Arquivo Avulso';
+      rebuildLocalOrder(false);
+      mountLocalPlaylistUI();
+      showToast('Faixa local carregada (volume 80% limpo)!');
+      e.target.value = '';
     };
+
     document.getElementById('btn-toggle-pulse').onclick = () => {
       musicPulse = !musicPulse;
       document.getElementById('btn-toggle-pulse').textContent = `Pulsar Caixas: ${musicPulse ? 'ON' : 'OFF'}`;
@@ -2847,9 +3123,8 @@
       if (savedMusic) { document.getElementById('input-music-url').value = savedMusic; loadMusicEmbed(savedMusic); musicPulse = false; document.getElementById('btn-toggle-pulse').textContent = 'Pulsar Caixas: OFF'; }
     } catch {}
 
-
     // -----------------------------------------------------------------
-    // BUILD 17: SFX ENGINE (Web Audio synth + assets/sfx/*.wav & *.mp3)
+    // BUILD 17 -> 21: SFX ENGINE (Web Audio synth + assets/sfx/*.wav & *.mp3)
     // -----------------------------------------------------------------
     const SFX_KEY = 'abstract_inc_sfx_enabled_v1';
     let sfxEnabled = (() => {
@@ -2895,7 +3170,6 @@
       if (okMp3) return;
       const okWav = await tryPlaySfxFile('assets/sfx/startup.wav', 0.65);
       if (okWav) return;
-      // Subtle studio-chime fallback via Web Audio while user hasn't dropped startup.mp3
       const ctxA = ensureAudioCtx();
       if (!ctxA) return;
       const nowA = ctxA.currentTime;
@@ -2981,7 +3255,7 @@
     };
 
     // -----------------------------------------------------------------
-    // BUILD 16: INTERACTIVE BLACK STUDIO MONITOR -> CENTRAL DE IDEIAS
+    // BUILD 16 -> 21: INTERACTIVE BLACK STUDIO MONITOR -> CENTRAL DE IDEIAS
     // -----------------------------------------------------------------
     const MONITOR_HITBOX = { x: 0.168, y: 0.315, w: 0.068, h: 0.065 };
     let isHoveringMonitor = false;
